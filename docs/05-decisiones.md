@@ -243,3 +243,12 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
 87. **Botón de regresar visible** (pedido del cliente): en todas las pantallas el botón de Esc ("Regresar al menú",
     "Vaciar / Menú" en Vender, "Regresar" en el corte) es **ámbar con flecha** y va **primero** en la barra de acciones
     (`Acciones.regresar` / `Acciones.estiloRegresar`, colores `-pos-regresar*` del tema).
+88. **Certificados de las actualizaciones: Java + Windows** (falló en la tienda con Windows 10 recién instalado). Antes
+    solo se usaban los de Windows, que en un Windows nuevo no tiene aún los certificados raíz de GitHub (los baja hasta
+    que el navegador visita un sitio que los usa). `service.Certificados` acepta un certificado si lo aceptan los de
+    Java incluidos (`runtime\lib\security\cacerts`, traen Sectigo/USERTrust y DigiCert de GitHub) **o** los de Windows (antivirus
+    que revisan https). Ya no se cambia `javax.net.ssl.trustStoreType` para todo el programa. Los errores de conexión
+    dicen la causa (sin internet, certificado/fecha-hora, firewall/antivirus, lentitud) y el detalle va a `pos0.log`.
+89. **Importar de Excel con códigos guardados como número**: Excel guarda un EAN-13 escrito sin apóstrofo como número y,
+    con formato "General", se leía `7.50106E+12` (error "Código: sin espacios…"). Ahora un número entero se lee
+    completo (`7501055361540`).

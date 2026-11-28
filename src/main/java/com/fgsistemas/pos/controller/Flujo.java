@@ -124,7 +124,7 @@ public final class Flujo {
                         "Hay una versión nueva del programa (" + d.version()
                                 + "). Instálala en Configuración → Actualizaciones")));
             } catch (Exception e) {
-                LOG.log(Level.INFO, "No se pudo revisar si hay actualizaciones: " + e.getMessage());
+                LOG.log(Level.INFO, "No se pudo revisar si hay actualizaciones: " + e.getMessage(), e);
             }
         }, "revisar-actualizacion");
         t.setDaemon(true);

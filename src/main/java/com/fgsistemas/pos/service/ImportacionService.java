@@ -242,7 +242,7 @@ public class ImportacionService {
         return lista;
     }
 
-    private static String texto(Row fila, Integer col, DataFormatter fmt) {
+    static String texto(Row fila, Integer col, DataFormatter fmt) {
         if (col == null) {
             return "";
         }
@@ -252,6 +252,14 @@ public class ImportacionService {
         }
         if (c.getCellType() == CellType.FORMULA) {
             return "";
+        }
+        // Códigos de barras guardados como NÚMERO: con formato "General" Excel (y POI) los muestran como
+        // 7.50106E+12. Un número entero se lee completo: 7501055361540 (decisión 89).
+        if (c.getCellType() == CellType.NUMERIC && !org.apache.poi.ss.usermodel.DateUtil.isCellDateFormatted(c)) {
+            BigDecimal n = BigDecimal.valueOf(c.getNumericCellValue());
+            if (n.signum() >= 0 && n.stripTrailingZeros().scale() <= 0) {
+                return n.toBigInteger().toString();
+            }
         }
         return fmt.formatCellValue(c).trim();
     }

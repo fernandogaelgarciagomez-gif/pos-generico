@@ -74,6 +74,7 @@ public class ActualizacionService {
         this.manifiesto = manifiesto;
         this.carpetaTrabajo = carpetaTrabajo;
         this.http = HttpClient.newBuilder()
+                .sslContext(Certificados.contexto())
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
@@ -217,7 +218,8 @@ public class ActualizacionService {
             Thread.currentThread().interrupt();
             throw new IOException("Se interrumpió la descarga.", e);
         } catch (IOException e) {
-            throw new IOException("No hay conexión con el servidor de actualizaciones. Revisa el internet.", e);
+            LOG.log(Level.WARNING, "Falló la conexión con " + uri, e);
+            throw new IOException(explicar(e), e);
         }
         if (r.statusCode() == 404) {
             r.body().close();
@@ -243,6 +245,37 @@ public class ActualizacionService {
             }
             return out.toByteArray();
         }
+    }
+
+    /**
+     * Mensaje entendible según la causa real de la falla de conexión (decisión 88). El detalle técnico queda en el
+     * registro (pos0.log).
+     */
+    public static String explicar(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            String m = String.valueOf(t.getMessage()).toLowerCase(Locale.ROOT);
+            if (t instanceof java.net.UnknownHostException) {
+                return "Sin internet: la computadora no encuentra github.com. Revisa que haya internet (abre una "
+                        + "página en el navegador) y vuelve a intentar.";
+            }
+            if (t instanceof javax.net.ssl.SSLHandshakeException || t instanceof java.security.cert.CertificateException
+                    || m.contains("pkix") || m.contains("certificate") || m.contains("certificado")) {
+                return "No se pudo comprobar el certificado de seguridad de GitHub. Revisa que la FECHA y HORA de "
+                        + "Windows sean correctas (clic derecho en el reloj > Ajustar fecha y hora > automática). Si "
+                        + "tienes antivirus, puede estar revisando las conexiones: agrega el Punto de Venta como "
+                        + "excepción.";
+            }
+            if (t instanceof java.net.http.HttpConnectTimeoutException || t instanceof java.net.ConnectException
+                    || t instanceof java.net.NoRouteToHostException) {
+                return "No se pudo conectar con GitHub. El internet puede estar muy lento, o el firewall o el "
+                        + "antivirus están bloqueando al Punto de Venta: permítele usar la red y vuelve a intentar.";
+            }
+            if (t instanceof java.net.http.HttpTimeoutException) {
+                return "GitHub tardó demasiado en responder (internet lento). Vuelve a intentar en un rato.";
+            }
+        }
+        return "No hay conexión con el servidor de actualizaciones. Revisa el internet. (Detalle: "
+                + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()) + ")";
     }
 
     // ------------------------------------------------------------------ instalar

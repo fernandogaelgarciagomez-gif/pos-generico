@@ -29,12 +29,7 @@ public class App extends Application {
         // Apache POI usa log4j-api; sin implementación imprime un aviso. Usamos su logger simple.
         System.setProperty("log4j2.loggerContextFactory",
                 "org.apache.logging.log4j.simple.SimpleLoggerContextFactory");
-        // Actualizaciones por https: usar los certificados de Windows. Así funciona aunque el antivirus revise
-        // las conexiones seguras (Avast, ESET...) con su propio certificado, que Java no conoce.
-        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("windows")
-                && System.getProperty("javax.net.ssl.trustStoreType") == null) {
-            System.setProperty("javax.net.ssl.trustStoreType", "Windows-ROOT");
-        }
+        // Los certificados para las actualizaciones (Java + Windows) los arma service.Certificados (decisión 88).
     }
 
     private static HostServices hostServices;
