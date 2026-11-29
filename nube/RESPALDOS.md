@@ -9,8 +9,12 @@ Los respaldos diarios locales de cada caja siguen funcionando igual: son el segu
 2. Agregar el archivo `.github/workflows/respaldo-semanal.yml` con el contenido de
    `nube/respaldos/respaldo-semanal.yml` (Add file → Create new file, y pegar).
 3. **Settings → Secrets and variables → Actions → New repository secret**:
-   - `SUPABASE_DB_URL`: cadena del **Session pooler** de `pos-produccion` con la contraseña de la base
-     (ver `nube/CUENTAS.md` §5). La conexión directa no sirve: los servidores de GitHub no tienen IPv6.
+   - `SUPABASE_DB_URL`: cadena del **Session pooler** **sin** contraseña (ver `nube/CUENTAS.md` §5), quitando
+     `:[YOUR-DATABASE-PASSWORD]`: `postgresql://postgres.xxxx@aws-0-us-west-1.pooler.supabase.com:5432/postgres`.
+     La conexión directa no sirve: los servidores de GitHub no tienen IPv6. (No es secreta; se puede poner con
+     `gh secret set SUPABASE_DB_URL -R <usuario>/pos-respaldos --body "<cadena>"`.)
+   - `SUPABASE_DB_PASSWORD`: la contraseña de la base (**Project Settings → Database → Reset database password**;
+     si no se puede copiar, escribir una propia de letras y números y guardarla).
    - `RESPALDO_PASSWORD`: una contraseña larga (12+ caracteres) solo para cifrar los respaldos.
 4. **Guardar `RESPALDO_PASSWORD` también fuera de GitHub** (gestor de contraseñas o papel guardado con el cliente).
    GitHub no deja volver a verla, y sin ella los respaldos no se pueden abrir.

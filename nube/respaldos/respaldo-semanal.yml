@@ -11,8 +11,11 @@
 #   Si algo falla, GitHub manda un correo al dueño del repositorio.
 #
 # Secretos del repositorio (Settings → Secrets and variables → Actions):
-#   SUPABASE_DB_URL     cadena de conexión del "Session pooler" de pos-produccion (IPv4; la directa es solo IPv6)
-#   RESPALDO_PASSWORD   contraseña de cifrado. GUÁRDALA TAMBIÉN FUERA DE GITHUB: sin ella el respaldo no se abre.
+#   SUPABASE_DB_URL       cadena del "Session pooler" SIN contraseña (IPv4; la directa es solo IPv6), p. ej.
+#                         postgresql://postgres.xxxx@aws-0-us-west-1.pooler.supabase.com:5432/postgres
+#   SUPABASE_DB_PASSWORD  contraseña de la base de datos (Project Settings → Database). Va aparte para no tener que
+#                         codificar caracteres especiales dentro de la cadena.
+#   RESPALDO_PASSWORD     contraseña de cifrado. GUÁRDALA TAMBIÉN FUERA DE GITHUB: sin ella el respaldo no se abre.
 # Variable opcional:
 #   PG_MAYOR            versión mayor de las herramientas de Postgres (por defecto 17; debe ser >= la de Supabase)
 
@@ -37,6 +40,7 @@ jobs:
     env:
       PG_MAYOR: ${{ vars.PG_MAYOR || '17' }}
       ORIGEN: ${{ secrets.SUPABASE_DB_URL }}
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}   # la usan psql/pg_dump para ORIGEN (PRUEBA trae la suya)
       PRUEBA: postgresql://postgres:prueba@localhost:5432/postgres
     services:
       postgres:
@@ -55,6 +59,7 @@ jobs:
           PASS: ${{ secrets.RESPALDO_PASSWORD }}
         run: |
           [ -n "$ORIGEN" ] || { echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; }
+          [ -n "$PGPASSWORD" ] || { echo "::error::Falta el secreto SUPABASE_DB_PASSWORD"; exit 1; }
           [ ${#PASS} -ge 12 ] || { echo "::error::RESPALDO_PASSWORD falta o tiene menos de 12 caracteres"; exit 1; }
 
       - name: Instalar herramientas de Postgres ${{ env.PG_MAYOR }}

@@ -103,7 +103,10 @@ semanal también **restaura cada copia en un Postgres vacío y compara los conte
 (la 002 quita `TRUNCATE`/`REFERENCES`/`TRIGGER` que Supabase dejaba a `anon`/`authenticated`), tiendas Centro y
 Norte, cuenta del dueño y una por caja con sus perfiles. Verificado en el Supabase real: cada caja solo ve su
 tienda, no puede escribir en la otra ni hacerse dueña; sin cuenta la API responde 401 y el registro público está
-bloqueado. Pendiente: `pos-respaldos` y correr el respaldo una vez.
+bloqueado. Repo privado `pos-respaldos` creado (workflow + secretos `SUPABASE_DB_URL` sin contraseña,
+`SUPABASE_DB_PASSWORD`, `RESPALDO_PASSWORD`). **Pendiente**: la primera ejecución falló con "password authentication
+failed" (la contraseña se tecleó a mano en el navegador integrado, donde no se puede copiar/pegar); volver a
+generarla en Supabase y pegarla en el secreto desde Chrome, y relanzar.
 - Esquema en `nube/migraciones/` (tiendas, catálogo, precios por tienda, todo lo que sube), RLS, cuentas técnicas
   por tienda y la del dueño. Registro público desactivado.
 - Repo privado `pos-respaldos` con el workflow semanal; prueba de restaurar en `pos-pruebas`.
