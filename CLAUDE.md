@@ -8,6 +8,8 @@ Sistema de punto de venta de escritorio, genérico (sirve para cualquier negocio
 papelería, abarrotes, tienda de ropa, etc.). Una sola caja. Hardware opcional y genérico:
 impresora térmica de tickets ESC/POS (58/80 mm, vía impresora de Windows) y lector de código de
 barras USB en modo teclado (sin controlador). Todo funciona igual sin ellos (el código se teclea).
+Una caja por tienda; varias tiendas comparten catálogo en la nube y el dueño las ve en una web
+(`docs/07-multitienda-y-nube.md`).
 Ver `docs/05-decisiones.md` #79–#82.
 
 ## Stack obligatorio
@@ -86,6 +88,7 @@ src/test/java/...          -> pruebas JUnit 5 de servicios
 - `docs/04-teclado-y-atajos.md` — navegación sin mouse
 - `docs/05-decisiones.md` — decisiones tomadas con el cliente (manda sobre lo demás)
 - `docs/06-errores-humanos.md` — errores humanos previstos y su protección (revisar al agregar pantallas)
+- `docs/07-multitienda-y-nube.md` — varias tiendas, sincronización con Supabase, web del dueño, traspasos (fases 10–15)
 - `docs/modulos/` — especificación de cada pantalla con criterios de aceptación
 
 ## Si tienes dudas

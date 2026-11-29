@@ -1,0 +1,132 @@
+# Varias tiendas + nube + web del dueño
+
+Pedido del cliente (27/11/2026, ampliado el 29/11/2026): ver y administrar la tienda desde el celular **fuera de la
+tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisiones #90–#101 en `05-decisiones.md`.
+
+## Idea general (opción A)
+```
+ Tienda 1: caja Java + pos.db ─┐                         ┌─ Web del dueño (celular / PC)
+                               ├──► Supabase (Postgres) ◄┤   consulta + administración
+ Tienda 2: caja Java + pos.db ─┘   plan gratis           └─ (solo el dueño)
+                                        │
+                     GitHub Actions (repo privado): respaldo cifrado cada domingo
+```
+- **Cada tienda vende con su caja de escritorio**, sin internet si hace falta. Su `pos.db` sigue siendo la fuente de
+  verdad de **sus** ventas, turnos, cortes, stock y fiados. Cuando hay internet, sube lo nuevo y baja el catálogo.
+- **La nube** junta las dos tiendas y guarda el **catálogo común**.
+- **La web** la usa solo el dueño: ve las dos tiendas (por separado o juntas) y administra productos y precios.
+- **Vender desde la web (opción B): pendiente**, no se hace ahora.
+
+## Qué vive dónde
+| Dato | Dónde manda | Se sincroniza |
+|---|---|---|
+| Ventas, detalle, pagos, cancelaciones, devoluciones | Caja de cada tienda | Sube |
+| Turnos, cortes, gastos e ingresos (movimientos de caja) | Caja | Sube |
+| Entradas de mercancía, salidas sin cobro, kardex | Caja | Sube |
+| Stock | Caja (sale de su kardex) | Sube (la web lo ve, no lo cambia en v1) |
+| Clientes y fiados | Caja, **separados por tienda** | Sube **solo el nombre** y los movimientos |
+| Productos (código, nombre, categoría, tipo, unidad) | **Catálogo común** (web y cajas) | Sube y baja |
+| Precio, costo, stock mínimo, activo | **Por tienda** (web y su caja) | Sube y baja |
+| Categorías | Común | Sube y baja |
+| Traspasos | Caja que envía / caja que recibe | Sube y baja |
+| Usuarios de la caja y contraseñas | Solo en la caja | **No se suben** (la venta sube el nombre del cajero) |
+| Teléfono y notas de clientes, bitácora | Solo en la caja | No se suben |
+
+## Decisiones técnicas
+- **La BD local conserva sus `id` enteros** (los DAOs y pantallas no cambian). Las tablas que se sincronizan
+  ganan `uuid TEXT UNIQUE` y `actualizado_en`. En la nube, la llave es el `uuid` + `tienda_id`. Así la migración de
+  los datos reales es pequeña y segura: solo agrega columnas y llena uuids.
+- **Una `pos.db` = una tienda.** Tabla local `tienda` (uuid, nombre, vinculada a la nube sí/no).
+- **Productos en común**: si una caja da de alta un código que ya existe en la nube, adopta el uuid de la nube (se
+  empareja por código). Si cambian el mismo producto en la web y en una caja, gana el último cambio.
+- **Sincronización** cada 5 minutos, al hacer el corte y con el botón "Sincronizar ahora". Sube por lotes, con
+  `upsert` por uuid (si se repite, no duplica). Sin internet, se acumula y sube después. En la barra superior:
+  "Nube: al día" / "Nube: pendiente desde 9:40 p. m.".
+- **Sin librerías nuevas en la caja** (Java `HttpClient` + un ayudante JSON pequeño), para que llegue por la
+  actualización automática (#85) **sin ir a la tienda con instalador**.
+- La caja entra a Supabase con una **cuenta técnica por tienda**. Las reglas por fila (RLS) solo la dejan escribir
+  datos de su tienda y leer el catálogo y los traspasos que le tocan. La cuenta se vincula una vez en
+  Configuración → Nube (solo admin) y se guarda el token, no la contraseña.
+- **Dinero en centavos (`bigint`) y cantidades en milésimas** también en la nube. Las fechas locales se suben como
+  `timestamptz` con zona `America/Mexico_City`.
+- **Web**: Vite + React + TypeScript, en la carpeta `web/` de este repo, alojada gratis en **Cloudflare Pages** e
+  instalable como ícono en el celular (PWA). Solo lleva la llave pública de Supabase (es pública por diseño; la
+  seguridad la dan las RLS). Registro público **desactivado**: solo existe la cuenta del dueño. Mismos colores azul
+  marino.
+- **Dos proyectos de Supabase** (el plan gratis permite dos): `pos-pruebas` y `pos-produccion`.
+- El esquema de la nube va versionado en `nube/migraciones/NNN_descripcion.sql`.
+
+## Traspasos entre tiendas
+1. La tienda que envía crea el traspaso en la caja (destino, productos, cantidades). Su stock baja de inmediato
+   (movimiento `TRASPASO_SALIDA`). Estado **ENVIADO**. Funciona sin internet y se sube después.
+2. La tienda que recibe lo ve en su caja como "Por recibir" (necesita internet para enterarse) y confirma lo que llegó
+   pieza por pieza. Su stock sube (`TRASPASO_ENTRADA`). Estado **RECIBIDO** o **RECIBIDO CON DIFERENCIA** (la
+   diferencia queda anotada con motivo).
+3. Se puede cancelar mientras siga ENVIADO: el stock regresa a la tienda que envió.
+4. La web los muestra (pendientes y su historial). En v1 no se crean desde la web.
+
+## Respaldos de la nube (automáticos, cada semana)
+- **Repositorio privado aparte** (`pos-respaldos`) en GitHub. **No** en el repo del programa, que es público por las
+  actualizaciones (#85).
+- Workflow de GitHub Actions cada **domingo 3:00 a. m.** (y a mano con un botón): `pg_dump` de `pos-produccion` →
+  cifrado con contraseña (`gpg --symmetric`) → se guarda como *artifact* con retención de **90 días** (unas 12 copias).
+  Si falla, GitHub manda correo.
+- Secretos en el repo: la cadena de conexión (usar la del **Session pooler**, porque los servidores de GitHub no
+  tienen IPv6) y la contraseña de cifrado. **La contraseña de cifrado se guarda también fuera de GitHub**; sin ella,
+  los respaldos no sirven.
+- `pg_dump` de la **misma versión mayor** que el Postgres del proyecto.
+- Se documenta y **se prueba una vez cómo restaurar** (`nube/RESTAURAR.md`).
+- Los respaldos locales diarios de cada caja (#23) siguen igual: son el segundo respaldo.
+
+## Plan por fases
+Cada fase cierra igual que las anteriores: compila, corre y cumple el criterio.
+
+### Fase 10 — Preparar la caja para varias tiendas (sin nube)
+- Migración `V4__multitienda.sql`: tabla `tienda`; `uuid` y `actualizado_en` en las tablas que se sincronizan
+  (llenar uuids a los datos existentes); tablas `traspasos` y `traspaso_detalle`; tipos de kardex
+  `TRASPASO_SALIDA` y `TRASPASO_ENTRADA`; cola `sync_estado` (hasta dónde se subió cada tabla).
+- Los DAOs llenan `uuid` y `actualizado_en` al insertar o cambiar.
+- ✅ Criterio: la migración corre sobre **una copia del `pos.db` real** sin perder nada (mismos totales de ventas,
+  cortes, stock y saldos antes y después); `mvn test` pasa.
+
+### Fase 11 — Base de datos en la nube y respaldos
+- Esquema en `nube/migraciones/` (tiendas, catálogo, precios por tienda, todo lo que sube), RLS, cuentas técnicas
+  por tienda y la del dueño. Registro público desactivado.
+- Repo privado `pos-respaldos` con el workflow semanal; prueba de restaurar en `pos-pruebas`.
+- ✅ Criterio: una cuenta de tienda no puede leer ni escribir datos de la otra tienda (probado); respaldo manual
+  corre y se restaura.
+
+### Fase 12 — Sincronización caja ↔ nube
+- Configuración → Nube: vincular tienda, "Sincronizar ahora", estado. Carga inicial de todo el historial.
+- Subida cada 5 min y al corte; bajada de catálogo y precios; emparejar productos por código.
+- ✅ Criterio (en esta PC, dos cajas con `-Dpos.datos` distintos = tienda 1 y tienda 2 contra `pos-pruebas`):
+  ventas y cortes de ambas llegan a la nube; un precio cambiado en la nube llega solo a su tienda; sin internet se
+  sigue vendiendo y al volver sube todo sin duplicar.
+
+### Fase 13 — Web del dueño
+- Login; selector "Tienda 1 / Tienda 2 / Ambas"; "Actualizado hace X min" por tienda.
+- **Consulta**: hoy (vendido, ventas, ganancia, efectivo en caja, gastos), ventas con detalle, cortes, stock bajo,
+  fiados (nombre y saldo), más vendidos (día/semana/mes), traspasos.
+- **Administración**: productos (alta, edición, desactivar), precio/costo/mínimo por tienda, categorías.
+- Diseño para celular primero, ícono en la pantalla de inicio. Publicada en Cloudflare Pages.
+- ✅ Criterio: desde el celular, con los datos de prueba, cada número de "Hoy" coincide con el Resumen del día de
+  la caja; un precio editado en la web aparece en la caja tras sincronizar.
+
+### Fase 14 — Traspasos en la caja
+- Pantalla Traspasos (Enviar / Por recibir / Historial), con teclado y botones visibles (reglas de oro).
+- ✅ Criterio: traspaso de la tienda 1 a la 2 con diferencia en una pieza; stock y kardex correctos en ambas;
+  cancelar un ENVIADO regresa el stock.
+
+### Fase 15 — Puesta en marcha
+- **Antes de ir**: crear `pos-produccion` y las cuentas; publicar la web; probar la versión nueva contra una copia
+  del `pos.db` real.
+- **En la tienda 1**: respaldo manual → actualizar → vincular como "Tienda 1" → carga inicial → revisar en la web
+  que los totales coincidan con la caja.
+- **Tienda 2 (cuando abra)**: instalar, vincular como "Tienda 2"; el catálogo baja solo; capturar precios, stock
+  inicial (entrada de mercancía o traspaso desde la tienda 1) y usuarios.
+
+## Condiciones a decirle al cliente
+- Las tiendas necesitan internet para que la web muestre datos recientes; sin internet siguen vendiendo.
+- Depende de los planes gratuitos de Supabase, Cloudflare y GitHub (los límites están muy por encima de lo que usan
+  dos tiendas pequeñas, pero los proveedores podrían cambiarlos).
+- Los nombres de los clientes con fiado quedan guardados en la nube.

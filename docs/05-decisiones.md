@@ -239,7 +239,7 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
     las instalaciones anteriores necesitan una vez el instalador. Solo se actualiza el jar: si cambian librerías o el
     Java incluido, se empaqueta con `-RequiereInstalador` y el programa manda a bajar el instalador. Aviso al admin al
     entrar al menú, una vez al día y en segundo plano (sin internet no molesta).
-86. **Consulta desde el celular**: acordada y pendiente de planear (`docs/07-consulta-movil-pendiente.md`).
+86. **Consulta desde el celular**: ampliada a varias tiendas + nube + web del dueño (#90–#101, `docs/07-multitienda-y-nube.md`).
 87. **Botón de regresar visible** (pedido del cliente): en todas las pantallas el botón de Esc ("Regresar al menú",
     "Vaciar / Menú" en Vender, "Regresar" en el corte) es **ámbar con flecha** y va **primero** en la barra de acciones
     (`Acciones.regresar` / `Acciones.estiloRegresar`, colores `-pos-regresar*` del tema).
@@ -252,3 +252,29 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
 89. **Importar de Excel con códigos guardados como número**: Excel guarda un EAN-13 escrito sin apóstrofo como número y,
     con formato "General", se leía `7.50106E+12` (error "Código: sin espacios…"). Ahora un número entero se lee
     completo (`7501055361540`).
+
+## Varias tiendas, nube y web del dueño (29/11/2026) — detalle en `docs/07-multitienda-y-nube.md`
+90. **Opción A**: cada tienda vende con su caja de escritorio (funciona sin internet) y sincroniza con la nube. La web
+    es para ver y administrar. **Vender desde la web (opción B) queda pendiente.**
+91. **Nube: Supabase (Postgres), plan gratis**, en lugar de Firebase: los reportes son SQL y las reglas por fila (RLS)
+    separan las tiendas. Dos proyectos: `pos-pruebas` y `pos-produccion`.
+92. **Segunda tienda**: una `pos.db` = una tienda. La BD local conserva sus `id` enteros. Las tablas que se sincronizan
+    ganan `uuid` y `actualizado_en`; en la nube la llave es `uuid` + `tienda_id`.
+93. **Catálogo común, precio por tienda**: el mismo producto (código, nombre, categoría, tipo, unidad) en las dos
+    tiendas; precio, costo, stock mínimo y activo son de cada tienda. Se empareja por código. Si se edita a la vez en
+    la web y en una caja, gana el último cambio.
+94. **Fiados separados por tienda.** A la nube solo sube el **nombre** del cliente (con saldo y movimientos). Teléfono
+    y notas se quedan en la caja.
+95. **Traspasos entre tiendas**: se envían desde la caja de origen (el stock baja al enviar) y se confirman en la caja
+    de destino (el stock sube al recibir, con diferencias anotadas). Se pueden cancelar mientras sigan ENVIADOS.
+96. **Web solo para el dueño**, sin registro público. En la primera versión hace **consulta y administración**
+    (productos, precios por tienda, categorías). El stock no se cambia desde la web en v1.
+97. **Las cuentas (Supabase, GitHub, Cloudflare) las crea el desarrollador**; Claude no crea cuentas.
+98. **Respaldos semanales automáticos de la nube**: GitHub Actions en un **repo privado aparte** (`pos-respaldos`),
+    cada domingo; `pg_dump` cifrado; se guardan 90 días. Los respaldos locales diarios de cada caja siguen igual.
+99. **La sincronización no agrega librerías a la caja** (Java `HttpClient` + ayudante JSON propio), para que llegue
+    por la actualización automática (#85) sin instalador.
+100. **Usuarios y contraseñas de la caja no se suben a la nube.** Cada caja entra con una cuenta técnica de su
+     tienda; las ventas suben el nombre del cajero.
+101. **Pruebas en esta PC** (dos cajas con carpetas de datos distintas contra `pos-pruebas`) antes de ir a la tienda.
+     La migración se prueba antes sobre una copia del `pos.db` real.

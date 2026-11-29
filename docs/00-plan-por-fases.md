@@ -14,7 +14,7 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 7 Resumen y cortes | ✅ Verificada | + corte de turno ajeno, total con todo y fondo, Gastos e ingresos; decisiones 41–51 |
 | 8 Configuración y respaldos | ✅ Verificada | Un solo Guardar, categorías se quitan si están vacías; decisiones 52–58 |
 | 9 Pulido | ✅ Terminada | Errores humanos (06-errores-humanos), devolución parcial, log, empaquetado; importar de Excel; decisiones 59–72 |
-| Consulta desde el celular | ⏳ Pendiente de planear | Solo lectura, web, vía Firebase gratis; ver `docs/07-consulta-movil-pendiente.md` |
+| 10–15 Varias tiendas, nube y web del dueño | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–101 |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 
@@ -73,3 +73,8 @@ Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 - Mensajes de error claros, sin stack traces al usuario
 - Log de errores en `data/logs/pos.log`
 - Generar `.jar` ejecutable (`maven-shade-plugin` o `jpackage` para instalador Windows)
+
+## Fases 10–15 — Varias tiendas, nube y web del dueño
+Detalle, criterios y orden en `docs/07-multitienda-y-nube.md`:
+10 preparar la caja para varias tiendas · 11 BD en la nube y respaldos · 12 sincronización ·
+13 web del dueño · 14 traspasos · 15 puesta en marcha.
