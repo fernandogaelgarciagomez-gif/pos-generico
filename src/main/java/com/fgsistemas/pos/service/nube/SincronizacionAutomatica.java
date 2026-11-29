@@ -19,6 +19,7 @@ public final class SincronizacionAutomatica {
 
     private static final Logger LOG = Logger.getLogger(SincronizacionAutomatica.class.getName());
     static final long CADA_MINUTOS = 5;
+    static final long REFRESCO_SEGUNDOS = 30;
 
     /** Estado para mostrar. {@code pendientes} = renglones sin subir. */
     public record Estado(boolean vinculada, boolean sincronizando, String ultimaSyncEn, String error, long pendientes) {
@@ -49,6 +50,10 @@ public final class SincronizacionAutomatica {
             return t;
         });
         hilo.scheduleWithFixedDelay(this::vuelta, 20, CADA_MINUTOS * 60, TimeUnit.SECONDS);
+        // Entre vueltas, recontar lo pendiente (consulta local) para que la barra no diga "al día" con ventas sin
+        // subir. Mismo hilo: nunca se cruza con una vuelta.
+        hilo.scheduleWithFixedDelay(() -> refrescarEstado(false), REFRESCO_SEGUNDOS, REFRESCO_SEGUNDOS,
+                TimeUnit.SECONDS);
         refrescarEstado(false);
     }
 

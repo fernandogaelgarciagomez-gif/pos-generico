@@ -115,7 +115,12 @@ generarla en Supabase y pegarla en el secreto desde Chrome, y relanzar.
   corre y se restaura.
 
 ### Fase 12 — Sincronización caja ↔ nube
-**Hecha en código (29/11/2026); falta la prueba del cliente con las dos cajas contra `pos-pruebas`.**
+**Hecha y probada contra `pos-pruebas` (29/11/2026)** con dos cajas en la PC del desarrollador:
+Centro (copia de una base real en V2) subió todo su historial y los conteos y totales coinciden con la nube (4 ventas
+$166.00, 3 cortes, 4 turnos, 8 movimientos de kardex, stock 25 pzas; fechas con su hora local). Norte (nueva) bajó el
+catálogo inactivo y sin precio; un precio puesto por el dueño solo para Norte la activó a $3.50 sin tocar los $4.00
+de Centro; una venta nueva en Centro subió sola en la vuelta automática (5 min) con pago, cambio y stock. Arreglo
+salido de la prueba: la barra decía "al día" con ventas sin subir; ahora el estado se recuenta cada 30 s.
 `service/nube/`: `SupabaseNube` (HTTP + sesión con refresh token que rota), `Sincronizador` (baja catálogo y precios
 de su tienda emparejando por código/nombre; sube pendientes por lotes en orden de dependencias), `NubeService`
 (vincular/desvincular/estado), `SincronizacionAutomatica` (cada 5 min, al corte y con "Sincronizar ahora").
