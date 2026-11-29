@@ -70,6 +70,7 @@ Pantallas / corte / reloj de 5 min  ->  NubeService  ->  Sincronizador  ->  Nube
   alta o cambio; la V5 lleva fechas separadas para catálogo y precio de productos.
 - `Sincronizador`: baja catálogo y precios de su tienda (empareja por código / nombre), luego sube lo pendiente por
   lotes en orden de dependencias. Gana el último cambio en los dos sentidos.
-- Corre en un hilo aparte (`SincronizacionAutomatica`), nunca en el de la pantalla. La barra superior escucha su
+- Corre en un hilo aparte (`SincronizacionAutomatica`), nunca en el de la pantalla: una vuelta cada 5 min (y al corte
+  o con "Sincronizar ahora") y, entre vueltas, un recuento local de pendientes cada 30 s. La barra superior escucha su
   estado. Vincular/desvincular piden `CONFIGURACION`; sincronizar no pide sesión.
 - Pruebas: `Fase12Test` (dos cajas contra una nube en memoria) y `SupabaseNubeTest` (HTTP contra servidor local).

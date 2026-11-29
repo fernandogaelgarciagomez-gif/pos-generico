@@ -39,7 +39,7 @@ tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisione
 - **Una `pos.db` = una tienda.** Tabla local `tienda` (uuid, nombre, vinculada a la nube sí/no).
 - **Productos en común**: si una caja da de alta un código que ya existe en la nube, adopta el uuid de la nube (se
   empareja por código). Si cambian el mismo producto en la web y en una caja, gana el último cambio.
-- **Sincronización** cada 5 minutos, al hacer el corte y con el botón "Sincronizar ahora". Sube por lotes, con
+- **Sincronización** cada 5 minutos, al hacer el corte y con el botón "Sincronizar ahora" (la barra recuenta lo pendiente cada 30 s). Sube por lotes, con
   `upsert` por uuid (si se repite, no duplica). Sin internet, se acumula y sube después. En la barra superior:
   "Nube: al día" / "Nube: pendiente desde 9:40 p. m.".
 - **Sin librerías nuevas en la caja** (Java `HttpClient` + un ayudante JSON pequeño), para que llegue por la

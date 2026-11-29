@@ -32,7 +32,7 @@
   Filas con stock bajo con texto o etiqueta en `#F59E0B`.
 - **Barra superior** en todas las pantallas (excepto login/bienvenida): nombre del negocio,
   usuario y rol, turno abierto desde, estado de la nube (solo con la caja vinculada: "Nube: al día" en verde,
-  "N por subir" / "sin sincronizar" en ámbar), fecha/hora. Altura 56 px, fondo `#13284D`.
+  "N por subir" / "sin sincronizar" en ámbar; se recuenta cada 30 s), fecha/hora. Altura 56 px, fondo `#13284D`.
 - **Barra inferior de acciones**: un **botón por cada acción** de la pantalla, con su atajo
   escrito en una etiqueta dentro del botón (ej. `[F2] Buscar`, `[F10] Cobrar`, `[Esc] Menú`).
   Sirve con mouse y recuerda los atajos. Fondo `#13284D`. Los botones no reciben foco con Tab

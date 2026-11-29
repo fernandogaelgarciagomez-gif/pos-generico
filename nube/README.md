@@ -9,7 +9,7 @@ Base de datos en la nube que junta las tiendas y alimenta la web del dueño. Pla
 | `pruebas/` | Pruebas del esquema con PGlite (Postgres real dentro de Node; no se instala nada). `cd nube/pruebas && npm install && npm test` |
 | `CUENTAS.md` | Crear los proyectos, tiendas y cuentas (dueño y una por caja). |
 | `RESPALDOS.md` + `respaldos/respaldo-semanal.yml` | Respaldo semanal automático (repo privado `pos-respaldos`) y cómo restaurar. |
-| `probar-dos-cajas.ps1` | Abre dos cajas en esta PC ("centro" y "norte", carpetas de datos aparte) para probar la sincronización. |
+| `probar-dos-cajas.ps1` | Abre dos cajas en esta PC ("centro" y "norte", datos en `%LOCALAPPDATA%\FGSistemas\POS-pruebas-nube\`) para probar la sincronización. El acceso del admin de prueba de Norte está en `norte\ACCESO-PRUEBA.txt` de esa carpeta; `-Reiniciar` empieza de cero (las cajas ya vinculadas seguirían en la nube). |
 
 ## Reglas del esquema (resumen)
 - Llave = uuid de la caja. Dinero en centavos y cantidades en milésimas (`bigint`).
@@ -24,7 +24,7 @@ Base de datos en la nube que junta las tiendas y alimenta la web del dueño. Pla
 ## Proyectos
 | Proyecto | URL | Llave publishable (pública) | Estado |
 |---|---|---|---|
-| `pos-pruebas` | `https://niopjydvixspdommgeqt.supabase.co` | `sb_publishable_lqyXUz39UuO02tubGQxq6g_a7zCJOxM` | Migraciones 001–002, tiendas Centro y Norte, dueño + 2 cajas (29/11/2026) |
+| `pos-pruebas` | `https://niopjydvixspdommgeqt.supabase.co` | `sb_publishable_lqyXUz39UuO02tubGQxq6g_a7zCJOxM` | Migraciones 001–002; tiendas Centro y Norte; dueño + 2 cajas. Las dos cajas de prueba (`probar-dos-cajas.ps1`) están vinculadas y con datos de prueba: Centro = copia de la base de la PC del desarrollador; Norte = nueva, con Chicle a $3.50 (29/11/2026) |
 | `pos-produccion` | — | — | Se crea antes de ir a la tienda (Fase 15) |
 
 La llave **secret** nunca va aquí ni en la caja ni en la web. Las contraseñas de las cuentas las guarda el desarrollador.

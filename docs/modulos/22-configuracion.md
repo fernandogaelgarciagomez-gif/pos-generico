@@ -55,7 +55,7 @@ y ponen el foco en su primer campo.
 ## Criterios de aceptación
 - [ ] Cambiar el nombre del negocio se ve en la barra superior al guardar y en el login al cerrar sesión.
 - [ ] Deshabilitar un método de pago lo oculta en el cobro.
-- [ ] Nube: vincular con la cuenta de la caja sube el historial y la barra superior llega a "Nube: al día"; con la
+- [x] Nube (probado contra `pos-pruebas` el 29/11/2026): vincular con la cuenta de la caja sube el historial y la barra superior llega a "Nube: al día"; con la
       contraseña mala dice "Correo o contraseña incorrectos" y no guarda nada.
 - [ ] El logo elegido se ve en el login.
 - [ ] Una categoría con productos no se puede quitar; renombrarla cambia el nombre en sus productos.
