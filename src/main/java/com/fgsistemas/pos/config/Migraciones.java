@@ -22,6 +22,7 @@ public final class Migraciones {
             "/db/V2__devoluciones.sql",
             "/db/V3__salidas_sin_cobro.sql",
             "/db/V4__multitienda.sql",
+            "/db/V5__nube.sql",
     };
 
     private Migraciones() {

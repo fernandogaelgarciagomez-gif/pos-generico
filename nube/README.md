@@ -8,7 +8,8 @@ Base de datos en la nube que junta las tiendas y alimenta la web del dueño. Pla
 | `migraciones/NNN_*.sql` | Esquema de la nube, en orden. Cada una se aplica **una sola vez** en el SQL Editor de Supabase. Nunca editar una ya aplicada: agregar la siguiente. |
 | `pruebas/` | Pruebas del esquema con PGlite (Postgres real dentro de Node; no se instala nada). `cd nube/pruebas && npm install && npm test` |
 | `CUENTAS.md` | Crear los proyectos, tiendas y cuentas (dueño y una por caja). |
-| `RESPALDOS.md` + `respaldos/respaldo-semanal.yml` | Respaldo semanal automático (repo privado aparte) y cómo restaurar. |
+| `RESPALDOS.md` + `respaldos/respaldo-semanal.yml` | Respaldo semanal automático (repo privado `pos-respaldos`) y cómo restaurar. |
+| `probar-dos-cajas.ps1` | Abre dos cajas en esta PC ("centro" y "norte", carpetas de datos aparte) para probar la sincronización. |
 
 ## Reglas del esquema (resumen)
 - Llave = uuid de la caja. Dinero en centavos y cantidades en milésimas (`bigint`).

@@ -5,11 +5,12 @@ Después lee `docs/00-plan-por-fases.md` y trabaja **una fase a la vez**.
 
 ## Qué es
 Sistema de punto de venta de escritorio, genérico (sirve para cualquier negocio pequeño:
-papelería, abarrotes, tienda de ropa, etc.). Una sola caja. Hardware opcional y genérico:
+papelería, abarrotes, tienda de ropa, etc.). Hardware opcional y genérico:
 impresora térmica de tickets ESC/POS (58/80 mm, vía impresora de Windows) y lector de código de
 barras USB en modo teclado (sin controlador). Todo funciona igual sin ellos (el código se teclea).
-Una caja por tienda; varias tiendas comparten catálogo en la nube y el dueño las ve en una web
-(`docs/07-multitienda-y-nube.md`).
+**Una caja por tienda.** Las tiendas se sincronizan con una base en la nube (Supabase, plan gratis): catálogo común con
+precio por tienda, y el dueño las ve y administra en una web. La caja siempre vende sin internet; sube lo pendiente al
+volver la conexión. Ver `docs/07-multitienda-y-nube.md` (rama `multitienda`, fases 10–15).
 Ver `docs/05-decisiones.md` #79–#82.
 
 ## Stack obligatorio
@@ -23,6 +24,8 @@ Ver `docs/05-decisiones.md` #79–#82.
 - **Ikonli** (`ikonli-javafx` + `ikonli-materialdesign2-pack`) para los íconos del menú
 - **JUnit 5** para pruebas de servicios (cuadre de corte, saldos, cantidades)
 - Sin frameworks pesados (nada de Spring). JDBC directo con DAOs.
+- **Nube**: Java `HttpClient` + `util/Json` propio contra la API REST de Supabase. **No agregar librerías a la caja**
+  (decisión 99): así cada versión llega por la actualización automática sin instalador.
 
 ## Carpeta de datos
 Nunca dentro del proyecto ni en OneDrive (SQLite + sincronización = corrupción, y
@@ -62,8 +65,10 @@ src/main/java/com/fgsistemas/pos/
   model/                   -> POJOs (Usuario, Producto, Venta, ...)
   dao/                     -> acceso a datos (UsuarioDao, ProductoDao, ...)
   service/                 -> reglas de negocio + validación de permisos
+  service/nube/            -> sincronización con Supabase (SupabaseNube, Sincronizador, NubeService,
+                              SincronizacionAutomatica)
   controller/              -> controladores JavaFX (uno por pantalla)
-  util/                    -> Dinero, Cantidad, Teclado, Alertas, Sesion, Navegador
+  util/                    -> Dinero, Cantidad, Teclado, Alertas, Sesion, Navegador, Json
 src/main/resources/
   fxml/                    -> una vista por pantalla
   css/tema-azul-marino.css
@@ -71,6 +76,8 @@ src/main/resources/
 src/test/java/...          -> pruebas JUnit 5 de servicios
 ```
 (La BD, respaldos y logs viven en `%LOCALAPPDATA%\FGSistemas\POS\`, no en el proyecto.)
+`nube/`: esquema SQL de Supabase (`migraciones/`), sus pruebas con PGlite (`pruebas/`), guías de cuentas y
+respaldos, y `probar-dos-cajas.ps1`. `web/`: web del dueño (Fase 13, aún no existe).
 
 ## Flujo general de la app
 1. Abre la app → ¿existe algún usuario admin en BD?

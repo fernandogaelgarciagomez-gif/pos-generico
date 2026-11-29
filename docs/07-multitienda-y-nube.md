@@ -1,7 +1,7 @@
 # Varias tiendas + nube + web del dueño
 
 Pedido del cliente (27/11/2026, ampliado el 29/11/2026): ver y administrar la tienda desde el celular **fuera de la
-tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisiones #90–#101 en `05-decisiones.md`.
+tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisiones #90–#104 en `05-decisiones.md`.
 
 ## Idea general (opción A)
 ```
@@ -72,11 +72,12 @@ tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisione
 - Workflow de GitHub Actions cada **domingo 3:00 a. m.** (y a mano con un botón): `pg_dump` de `pos-produccion` →
   cifrado con contraseña (`gpg --symmetric`) → se guarda como *artifact* con retención de **90 días** (unas 12 copias).
   Si falla, GitHub manda correo.
-- Secretos en el repo: la cadena de conexión (usar la del **Session pooler**, porque los servidores de GitHub no
-  tienen IPv6) y la contraseña de cifrado. **La contraseña de cifrado se guarda también fuera de GitHub**; sin ella,
-  los respaldos no sirven.
-- `pg_dump` de la **misma versión mayor** que el Postgres del proyecto.
-- Se documenta y **se prueba una vez cómo restaurar** (`nube/RESTAURAR.md`).
+- Secretos en el repo: `SUPABASE_DB_URL` (cadena del **Session pooler**, sin contraseña: los servidores de GitHub
+  no tienen IPv6), `SUPABASE_DB_PASSWORD` (contraseña de la base, aparte para no codificarla) y `RESPALDO_PASSWORD`
+  (cifrado). **La contraseña de cifrado se guarda también fuera de GitHub**; sin ella, los respaldos no sirven.
+- Cada copia **se restaura en un Postgres vacío dentro del mismo trabajo** y se comparan los renglones de cada tabla.
+- Herramientas de Postgres de versión **igual o mayor** que la del proyecto (variable `PG_MAYOR`, 17 por defecto).
+- Cómo restaurar en una emergencia: `nube/RESPALDOS.md` (ensayarlo una vez contra `pos-pruebas` antes de producción).
 - Los respaldos locales diarios de cada caja (#23) siguen igual: son el segundo respaldo.
 
 ## Plan por fases
@@ -114,6 +115,15 @@ generarla en Supabase y pegarla en el secreto desde Chrome, y relanzar.
   corre y se restaura.
 
 ### Fase 12 — Sincronización caja ↔ nube
+**Hecha en código (29/11/2026); falta la prueba del cliente con las dos cajas contra `pos-pruebas`.**
+`service/nube/`: `SupabaseNube` (HTTP + sesión con refresh token que rota), `Sincronizador` (baja catálogo y precios
+de su tienda emparejando por código/nombre; sube pendientes por lotes en orden de dependencias), `NubeService`
+(vincular/desvincular/estado), `SincronizacionAutomatica` (cada 5 min, al corte y con "Sincronizar ahora").
+Configuración → **Nube** (F5 vincular, F6 sincronizar ahora, F8 desvincular) y "Nube: al día / N por subir" en la barra
+superior. Migración V5: tabla `nube` y fechas de cambio separadas en productos (`cat_actualizado_en`,
+`precio_actualizado_en`) para que una venta no pise un precio puesto en la web. 9 pruebas de dos cajas contra una nube
+en memoria (`Fase12Test`) + cliente HTTP contra un servidor local (`SupabaseNubeTest`).
+Para probar a mano: `nube/probar-dos-cajas.ps1` abre "centro" (copia de la base de esta PC) y "norte" (vacía).
 - Configuración → Nube: vincular tienda, "Sincronizar ahora", estado. Carga inicial de todo el historial.
 - Subida cada 5 min y al corte; bajada de catálogo y precios; emparejar productos por código.
 - ✅ Criterio (en esta PC, dos cajas con `-Dpos.datos` distintos = tienda 1 y tienda 2 contra `pos-pruebas`):

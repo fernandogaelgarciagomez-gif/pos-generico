@@ -1,7 +1,7 @@
 # 13 — Menú principal
 
 ## Diseño
-- Barra superior (negocio, usuario, rol, turno, fecha/hora).
+- Barra superior (negocio, usuario, rol, turno, estado de la nube, fecha/hora).
 - Arriba del grid: **contador de dinero vendido** — "Vendido en este turno" (total y # de ventas
   completadas). El admin ve además "Vendido hoy (todos los turnos)". Las canceladas no suman.
 - Centro: grid de **botones grandes centrados** (ver `03-diseno-ui.md`), 4 columnas; la última fila

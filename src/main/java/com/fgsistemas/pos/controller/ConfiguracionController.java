@@ -16,6 +16,9 @@ import com.fgsistemas.pos.service.PermisoDenegadoException;
 import com.fgsistemas.pos.service.RespaldoService;
 import com.fgsistemas.pos.service.RespaldoService.Respaldo;
 import com.fgsistemas.pos.service.TicketService;
+import com.fgsistemas.pos.service.nube.NubeException;
+import com.fgsistemas.pos.service.nube.NubeService;
+import com.fgsistemas.pos.service.nube.SincronizacionAutomatica;
 import com.fgsistemas.pos.util.Acciones;
 import com.fgsistemas.pos.util.Alertas;
 import com.fgsistemas.pos.util.Cantidad;
@@ -36,6 +39,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -134,7 +138,21 @@ public class ConfiguracionController {
     private Tab tabRespaldos;
     private Tab tabHardware;
     private Tab tabActualizar;
+    private Tab tabNube;
     private Tab tabAcerca;
+    // Nube (docs/07-multitienda-y-nube.md, Fase 12). No entra en "Guardar": se aplica con su propio botón.
+    private final NubeService nube = new NubeService();
+    private final TextField txtNubeUrl = new TextField();
+    private final TextField txtNubeLlave = new TextField();
+    private final TextField txtNubeCorreo = new TextField();
+    private final PasswordField txtNubeContrasena = new PasswordField();
+    private final Label lblNubeEstado = new Label();
+    private final Label lblNubeDetalle = pequeno("");
+    private Button btnNubeVincular;
+    private Button btnNubeSincronizar;
+    private Button btnNubeDesvincular;
+    private boolean nubeOcupada;
+    private Runnable dejarDeEscucharNube = () -> { };
     // Actualizaciones (decisión 85)
     private final ActualizacionService actualizaciones = new ActualizacionService();
     private final Label lblActualizacion = new Label("Presiona \"Buscar actualizaciones\" (F5).");
@@ -154,9 +172,10 @@ public class ConfiguracionController {
         tabRespaldos = new Tab("Respaldos", envolver(armarRespaldos()));
         tabHardware = new Tab("Ticket y lector", envolver(armarHardware()));
         tabActualizar = new Tab("Actualizaciones", envolver(armarActualizaciones()));
+        tabNube = new Tab("Nube", envolver(armarNube()));
         tabAcerca = new Tab("Acerca de", envolver(armarAcerca()));
         pestanas.getTabs().addAll(tabNegocio, tabInventario, tabVentas, tabRespaldos, tabHardware, tabActualizar,
-                tabAcerca);
+                tabNube, tabAcerca);
         pestanas.getSelectionModel().selectedItemProperty().addListener((o, a, tab) -> enfocarPestana(tab));
 
         Acciones.agregar(barraAcciones, raiz, "Guardar", "Ctrl+S",
@@ -177,6 +196,14 @@ public class ConfiguracionController {
         cargarCategorias();
         cargarRespaldos();
         cargarHardware();
+        cargarNube();
+        dejarDeEscucharNube = SincronizacionAutomatica.get().escuchar(
+                e -> javafx.application.Platform.runLater(this::cargarNube));
+        raiz.sceneProperty().addListener((o, antes, ahora) -> {
+            if (ahora == null) {
+                dejarDeEscucharNube.run();
+            }
+        });
         vigilarCambios(txtNombre, txtDireccion, txtTelefono, txtRfc, txtMensaje, txtStockMinimo, txtDescuento, txtDias);
         vigilarCambios(chkStockNegativo, chkTarjeta, chkTransferencia, chkFiado, chkRespaldoAuto);
         vigilarCambios(chkCortar, chkCajon, chkSinAcentos, chkLector);
@@ -386,6 +413,219 @@ public class ConfiguracionController {
                     + "el proyecto): se puede buscar, pero no instalar."));
         }
         return v;
+    }
+
+    // ------------------------------------------------------------------ nube
+
+    private Node armarNube() {
+        txtNubeUrl.setPromptText("https://xxxx.supabase.co");
+        txtNubeLlave.setPromptText("sb_publishable_…");
+        txtNubeCorreo.setPromptText("Correo de la cuenta de ESTA caja");
+        txtNubeContrasena.setPromptText("Contraseña de esa cuenta (no se guarda)");
+        GridPane g = rejilla();
+        fila(g, 0, "Dirección de la nube", txtNubeUrl);
+        fila(g, 1, "Llave publishable", txtNubeLlave);
+        fila(g, 2, "Correo de la caja", txtNubeCorreo);
+        fila(g, 3, "Contraseña", txtNubeContrasena);
+        Teclado.cadenaEnter(this::vincularNube, txtNubeUrl, txtNubeLlave, txtNubeCorreo, txtNubeContrasena);
+
+        btnNubeVincular = Acciones.boton("Vincular esta caja", "F5", this::vincularNube);
+        btnNubeSincronizar = Acciones.boton("Sincronizar ahora", "F6", this::sincronizarNube);
+        btnNubeDesvincular = Acciones.boton("Desvincular", "F8", this::desvincularNube);
+        atajo(tabNube(), new KeyCodeCombination(KeyCode.F5), false, this::vincularNube);
+        atajo(tabNube(), new KeyCodeCombination(KeyCode.F6), false, this::sincronizarNube);
+        atajo(tabNube(), new KeyCodeCombination(KeyCode.F8), false, this::desvincularNube);
+
+        lblNubeEstado.getStyleClass().add("subtitulo");
+        lblNubeEstado.setWrapText(true);
+        lblNubeEstado.setMaxWidth(900);
+        lblNubeDetalle.setMaxWidth(900);
+        return new VBox(16,
+                subtitulo("Estado"), lblNubeEstado, lblNubeDetalle,
+                new HBox(8, btnNubeSincronizar, btnNubeDesvincular),
+                subtitulo("Vincular con la nube"),
+                pequeno("Con la caja vinculada, el dueño ve las ventas, cortes, inventario y fiados de esta tienda "
+                        + "desde su celular, y los productos y precios se comparten con las otras tiendas. "
+                        + "La caja sigue vendiendo sin internet; cuando vuelve la conexión sube lo pendiente. "
+                        + "Se sincroniza sola cada 5 minutos y al hacer el corte."),
+                g, new HBox(8, btnNubeVincular),
+                pequeno("Usa la cuenta de la CAJA de esta tienda (no la del dueño). La contraseña solo se usa para "
+                        + "entrar; se guarda la sesión, no la contraseña."));
+    }
+
+    private void cargarNube() {
+        try {
+            Optional<NubeService.Conexion> c = nube.conexion();
+            com.fgsistemas.pos.model.Tienda t = nube.tienda();
+            SincronizacionAutomatica.Estado e = SincronizacionAutomatica.get().estado();
+            btnNubeSincronizar.setDisable(c.isEmpty() || nubeOcupada);
+            btnNubeDesvincular.setDisable(c.isEmpty() || nubeOcupada);
+            btnNubeVincular.setDisable(nubeOcupada);
+            btnNubeVincular.setText(c.isEmpty() ? "Vincular esta caja" : "Volver a vincular");
+            lblNubeEstado.getStyleClass().removeAll("texto-exito", "texto-advertencia");
+            if (c.isEmpty()) {
+                lblNubeEstado.setText("Esta caja no está vinculada a la nube.");
+                lblNubeDetalle.setText("");
+                return;
+            }
+            NubeService.Conexion k = c.get();
+            if (txtNubeUrl.getText().isBlank()) {
+                txtNubeUrl.setText(k.url());
+                txtNubeLlave.setText(k.llave());
+                txtNubeCorreo.setText(k.correo());
+            }
+            long pendientes = com.fgsistemas.pos.service.nube.Sincronizador.pendientes();
+            String ultima = k.ultimaSyncEn() == null ? "nunca"
+                    : Fechas.FECHA_HORA.format(Fechas.deTexto(k.ultimaSyncEn()));
+            if (e.sincronizando() || nubeOcupada) {
+                lblNubeEstado.setText("Tienda \"" + t.nombre() + "\" · sincronizando…");
+            } else if (k.ultimoError() != null) {
+                lblNubeEstado.setText("Tienda \"" + t.nombre() + "\" · no se pudo sincronizar: " + k.ultimoError());
+                lblNubeEstado.getStyleClass().add("texto-advertencia");
+            } else {
+                lblNubeEstado.setText("Tienda \"" + t.nombre() + "\" · " + (pendientes == 0 ? "todo al día"
+                        : pendientes + " registros por subir"));
+                lblNubeEstado.getStyleClass().add(pendientes == 0 ? "texto-exito" : "texto-advertencia");
+            }
+            lblNubeDetalle.setText("Cuenta: " + k.correo() + " · Última sincronización: " + ultima
+                    + " · Por subir: " + pendientes + " · Vinculada desde "
+                    + Fechas.FECHA_HORA.format(Fechas.deTexto(k.vinculadaEn())));
+        } catch (SQLException ex) {
+            LOG.log(Level.WARNING, "No se pudo leer el estado de la nube", ex);
+            lblNubeEstado.setText("No se pudo leer el estado de la nube.");
+        }
+    }
+
+    private void vincularNube() {
+        if (nubeOcupada) {
+            return;
+        }
+        String url = txtNubeUrl.getText();
+        String llave = txtNubeLlave.getText();
+        String correo = txtNubeCorreo.getText();
+        String contrasena = txtNubeContrasena.getText();
+        nubeOcupada = true;
+        lblNubeEstado.setText("Entrando a la nube…");
+        cargarBotonesNube();
+        Thread t = new Thread(() -> {
+            try {
+                NubeService.Propuesta p = nube.prepararVinculo(url, llave, correo, contrasena);
+                javafx.application.Platform.runLater(() -> confirmarVinculoNube(p));
+            } catch (Exception ex) {
+                javafx.application.Platform.runLater(() -> {
+                    nubeOcupada = false;
+                    cargarNube();
+                    errorNube(ex);
+                    Teclado.enfocar(ex instanceof NubeException n && "invalid_credentials".equals(n.codigo())
+                            ? txtNubeContrasena : txtNubeUrl);
+                });
+            }
+        }, "vincular-nube");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void confirmarVinculoNube(NubeService.Propuesta p) {
+        nubeOcupada = false;
+        try {
+            if (p.bloqueada()) {
+                cargarNube();
+                Alertas.error("La tienda \"" + p.tiendaNombre() + "\" ya tiene ventas en la nube subidas desde otra "
+                        + "caja. No se puede vincular esta caja a la misma tienda: se mezclarían dos historiales. "
+                        + "Revisa que sea la cuenta de la caja de ESTA tienda.");
+                return;
+            }
+            String texto = "Esta caja quedará como la tienda \"" + p.tiendaNombre() + "\".\n\n"
+                    + "Se subirá todo su historial (ventas, cortes, inventario, fiados) y se bajarán los productos "
+                    + "de las otras tiendas (llegan sin precio e inactivos hasta que se les ponga precio aquí o en la "
+                    + "web).\n\n¿Vincular?";
+            if (!Alertas.confirmar(texto)) {
+                cargarNube();
+                return;
+            }
+            nube.confirmarVinculo(p);
+            txtNubeContrasena.clear();
+            SincronizacionAutomatica.get().refrescarEstado(false);
+            SincronizacionAutomatica.get().pedirAhora();
+            cargarNube();
+            Alertas.info("Nube", "Caja vinculada como \"" + p.tiendaNombre() + "\". La primera sincronización corre "
+                    + "en segundo plano; el avance se ve en la barra superior.");
+        } catch (Exception ex) {
+            cargarNube();
+            errorNube(ex);
+        }
+    }
+
+    private void sincronizarNube() {
+        if (nubeOcupada || btnNubeSincronizar.isDisabled()) {
+            return;
+        }
+        nubeOcupada = true;
+        cargarNube();
+        Thread t = new Thread(() -> {
+            String mensaje;
+            try {
+                SincronizacionAutomatica.get().refrescarEstado(true);
+                mensaje = nube.sincronizar().map(r -> "Listo: " + r.subidos() + " registros subidos, " + r.bajados()
+                        + " cambios bajados" + (r.pendientes() > 0 ? ", faltan " + r.pendientes() : "") + ".")
+                        .orElse("La caja no está vinculada.");
+            } catch (Exception ex) {
+                mensaje = null;
+            } finally {
+                SincronizacionAutomatica.get().refrescarEstado(false);
+            }
+            String fin = mensaje;
+            javafx.application.Platform.runLater(() -> {
+                nubeOcupada = false;
+                cargarNube();
+                if (fin != null) {
+                    lblNubeDetalle.setText(fin + "  " + lblNubeDetalle.getText());
+                }
+            });
+        }, "sincronizar-ahora");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void desvincularNube() {
+        if (nubeOcupada || btnNubeDesvincular.isDisabled()) {
+            return;
+        }
+        if (!Alertas.confirmar("¿Desvincular esta caja de la nube?\n\nDeja de subir ventas y de bajar productos. "
+                + "No se borra nada, ni aquí ni en la nube. Se puede volver a vincular con la misma cuenta.")) {
+            return;
+        }
+        try {
+            nube.desvincular();
+            SincronizacionAutomatica.get().refrescarEstado(false);
+            cargarNube();
+        } catch (Exception ex) {
+            errorNube(ex);
+        }
+    }
+
+    private void cargarBotonesNube() {
+        btnNubeVincular.setDisable(nubeOcupada);
+        btnNubeSincronizar.setDisable(true);
+        btnNubeDesvincular.setDisable(true);
+    }
+
+    private void errorNube(Exception ex) {
+        if (ex instanceof PermisoDenegadoException) {
+            Alertas.error(ex.getMessage());
+        } else if (ex instanceof NubeException || ex instanceof IllegalArgumentException
+                || ex instanceof IllegalStateException) {
+            Alertas.error(ex.getMessage());
+        } else if (ex instanceof SQLException s) {
+            Flujo.errorDatos(s);
+        } else {
+            LOG.log(Level.WARNING, "Error con la nube", ex);
+            Alertas.error(com.fgsistemas.pos.util.Registro.mensajeInesperado(ex));
+        }
+    }
+
+    private java.util.function.Supplier<Tab> tabNube() {
+        return () -> tabNube;
     }
 
     private void buscarActualizacion() {
@@ -1104,6 +1344,8 @@ public class ConfiguracionController {
             destino = tablaRespaldos.getItems().isEmpty() ? chkRespaldoAuto : tablaRespaldos;
         } else if (tab == tabHardware) {
             destino = cmbImpresora;
+        } else if (tab == tabNube) {
+            destino = txtNubeUrl.getText().isBlank() ? txtNubeUrl : txtNubeContrasena;
         } else {
             destino = raiz;
         }

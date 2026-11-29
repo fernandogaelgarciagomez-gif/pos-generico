@@ -238,6 +238,13 @@ Script: `src/main/resources/db/V4__multitienda.sql` (ver `docs/07-multitienda-y-
 - `movimientos_inventario.tipo` admite además `'TRASPASO_SALIDA'` y `'TRASPASO_ENTRADA'`.
 - `Migraciones.dividir` mantiene un `CREATE TRIGGER` completo hasta su `END`.
 
+## V5 — Conexión con la nube (Fase 12)
+- `nube` (un renglón al vincular): url, llave publishable, correo de la cuenta de la caja, usuario_id, refresh_token
+  (la sesión; nunca la contraseña), vinculada_en, ultima_sync_en, ultimo_error, ultimo_error_en.
+- `productos.cat_actualizado_en` (código, nombre, categoría, tipo, unidad) y `productos.precio_actualizado_en`
+  (precio, costo, mínimo, activo): fechas de cambio por grupo, llenadas por triggers. `actualizado_en` sigue
+  cambiando con el stock. Así cada grupo gana el último cambio por separado.
+
 ## Reglas
 - `folio` de venta consecutivo: `SELECT COALESCE(MAX(folio),0)+1` dentro de la transacción.
 - `clientes.saldo` se actualiza en la misma transacción que la venta a fiado o el abono.

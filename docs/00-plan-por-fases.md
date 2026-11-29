@@ -16,7 +16,8 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 9 Pulido | ✅ Terminada | Errores humanos (06-errores-humanos), devolución parcial, log, empaquetado; importar de Excel; decisiones 59–72 |
 | 10 Caja lista para varias tiendas | ✅ Hecha | Migración V4 (uuid, sincronización, traspasos); falta probarla con copia del `pos.db` de la tienda |
 | 11 BD en la nube y respaldos | 🟡 Casi | `pos-pruebas` verificado. Repo privado `pos-respaldos` creado con sus 3 secretos; el respaldo falla con "password authentication failed": **pendiente** volver a poner `SUPABASE_DB_PASSWORD` copiando y pegando en Chrome (`nube/RESPALDOS.md`) y relanzarlo |
-| 12–15 Sincronización, web, traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–101 |
+| 12 Sincronización caja ↔ nube | 🟡 Por verificar | Hecha y con pruebas; falta que el cliente vincule las dos cajas de prueba (`nube/probar-dos-cajas.ps1`) |
+| 13–15 Web, traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–104 |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 

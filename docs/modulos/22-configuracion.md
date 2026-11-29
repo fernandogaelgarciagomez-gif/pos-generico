@@ -35,6 +35,15 @@ y ponen el foco en su primer campo.
   versión nueva; al abrir dice si salió bien. Si la versión necesita el instalador completo, lo indica con la liga.
 - Al entrar al menú, el admin ve un aviso (una vez al día) si hay versión nueva. Sin internet no se muestra nada.
 
+## Pestaña Nube (Fase 12, `docs/07-multitienda-y-nube.md`)
+- **Estado**: tienda vinculada, "todo al día" / "N registros por subir" / último error, cuenta, última sincronización.
+- **Vincular esta caja (F5)**: dirección (`https://xxxx.supabase.co`), llave **publishable**, correo y contraseña de la
+  cuenta **de la caja** (no la del dueño). Entra, dice a qué tienda quedará ligada y pide confirmar. La contraseña no
+  se guarda (solo la sesión). Rechaza la llave secret, `http://`, la cuenta del dueño y una tienda que ya tiene
+  ventas de otra caja (decisión 104).
+- **Sincronizar ahora (F6)** y **Desvincular (F8)** (no borra nada, ni aquí ni en la nube).
+- No entra en "Guardar" (Ctrl+S): cada botón se aplica al momento. Permiso `CONFIGURACION`.
+
 ## Pestaña Acerca de
 - Nombre de la app, versión, "Desarrollado por FG Sistemas", contacto (`AppConfig.CONTACTO_*`; si está
   vacío no se muestra), carpeta de datos, versión de la BD y de Java.
@@ -46,6 +55,8 @@ y ponen el foco en su primer campo.
 ## Criterios de aceptación
 - [ ] Cambiar el nombre del negocio se ve en la barra superior al guardar y en el login al cerrar sesión.
 - [ ] Deshabilitar un método de pago lo oculta en el cobro.
+- [ ] Nube: vincular con la cuenta de la caja sube el historial y la barra superior llega a "Nube: al día"; con la
+      contraseña mala dice "Correo o contraseña incorrectos" y no guarda nada.
 - [ ] El logo elegido se ve en el login.
 - [ ] Una categoría con productos no se puede quitar; renombrarla cambia el nombre en sus productos.
 - [ ] Salir con cambios sin guardar pide confirmación.

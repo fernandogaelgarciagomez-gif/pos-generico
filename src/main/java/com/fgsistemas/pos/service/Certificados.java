@@ -26,7 +26,7 @@ import java.util.logging.Logger;
  *       seguras con su propio certificado, que solo está en Windows.</li>
  * </ul>
  */
-final class Certificados {
+public final class Certificados {
 
     private static final Logger LOG = Logger.getLogger(Certificados.class.getName());
 
@@ -34,7 +34,7 @@ final class Certificados {
     }
 
     /** Contexto TLS con los dos almacenes; si algo falla al prepararlo, el predeterminado de Java. */
-    static SSLContext contexto() {
+    public static SSLContext contexto() {
         List<X509TrustManager> gestores = new ArrayList<>();
         agregarJava(gestores);
         agregarWindows(gestores);

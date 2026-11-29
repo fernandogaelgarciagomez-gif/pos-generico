@@ -13,6 +13,7 @@ Controller (JavaFX)  ->  Service (reglas + permisos)  ->  DAO (JDBC)  ->  SQLite
 ```
 iniciar BD + migraciones
 ejecutar respaldo automático si toca (ver 23-respaldos.md)
+arrancar SincronizacionAutomatica (nube; cada 5 min, no hace nada si la caja no está vinculada)
 si UsuarioDao.existeAdmin() == false -> Bienvenida
 si no -> Login
 ```
@@ -31,7 +32,8 @@ si no -> Login
 ## Permisos (enum `Permiso`)
 VENDER, VER_INVENTARIO, EDITAR_INVENTARIO, ENTRADA_MERCANCIA, VER_RESUMEN_DIA,
 HACER_CORTE, VER_CORTES_PASADOS, FIADOS_VENDER, FIADOS_ABONAR, FIADOS_ADMINISTRAR,
-CANCELAR_VENTA, DESCUENTOS, RETIROS_CAJA, USUARIOS, CONFIGURACION, RESPALDOS, CORTE_TURNO_AJENO.
+CANCELAR_VENTA, DESCUENTOS, RETIROS_CAJA, USUARIOS, CONFIGURACION, RESPALDOS, CORTE_TURNO_AJENO,
+SALIDA_SIN_COBRO.
 Tabla de qué tiene cada rol en `docs/modulos/21-usuarios-y-permisos.md`.
 
 ## Autorización de admin en caliente
@@ -57,3 +59,17 @@ Se usa en: cancelar venta, descuentos y retiros de caja (`ventas.autorizada_por`
 ## Bitácora
 Tabla `bitacora`: toda acción sensible (login, cancelación, corte, cambio de precio,
 alta/baja de usuario, restaurar respaldo) con usuario, fecha y detalle.
+
+## Nube (Fase 12; detalle en `07-multitienda-y-nube.md`)
+```
+Pantallas / corte / reloj de 5 min  ->  NubeService  ->  Sincronizador  ->  Nube (SupabaseNube: HTTP)
+                                                              |
+                                              SQLite (triggers V4/V5 marcan sync_pendiente)
+```
+- Los DAOs no saben de la nube: los **triggers** de la V4 llenan `uuid`, `actualizado_en` y `sync_pendiente` en cada
+  alta o cambio; la V5 lleva fechas separadas para catálogo y precio de productos.
+- `Sincronizador`: baja catálogo y precios de su tienda (empareja por código / nombre), luego sube lo pendiente por
+  lotes en orden de dependencias. Gana el último cambio en los dos sentidos.
+- Corre en un hilo aparte (`SincronizacionAutomatica`), nunca en el de la pantalla. La barra superior escucha su
+  estado. Vincular/desvincular piden `CONFIGURACION`; sincronizar no pide sesión.
+- Pruebas: `Fase12Test` (dos cajas contra una nube en memoria) y `SupabaseNubeTest` (HTTP contra servidor local).

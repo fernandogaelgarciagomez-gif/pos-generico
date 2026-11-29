@@ -180,7 +180,7 @@ class Fase10Test {
         Database.inicializar(archivo);
 
         try (Connection c = Database.conectar()) {
-            assertEquals(4, Migraciones.versionActual(c));
+            assertEquals(Migraciones.versionMasReciente(), Migraciones.versionActual(c));
             assertEquals(antes, huella(c), "los datos no cambian");
             assertEquals("Abarrotes Lupita", new TiendaDao().obtener(c).nombre(), "toma el nombre del negocio");
             for (String t : SINCRONIZADAS) {
@@ -213,7 +213,7 @@ class Fase10Test {
         }
         Database.inicializar(copia);
         try (Connection c = Database.conectar()) {
-            assertEquals(4, Migraciones.versionActual(c));
+            assertEquals(Migraciones.versionMasReciente(), Migraciones.versionActual(c));
             assertEquals(antes, huella(c, tablas), "los datos no cambian");
             for (String t : SINCRONIZADAS) {
                 assertEquals(valor(c, "SELECT COUNT(*) FROM " + t), valor(c, "SELECT COUNT(DISTINCT uuid) FROM " + t),

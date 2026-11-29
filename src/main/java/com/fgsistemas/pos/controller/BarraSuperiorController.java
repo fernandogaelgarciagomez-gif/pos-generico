@@ -6,6 +6,7 @@ import com.fgsistemas.pos.model.Usuario;
 import com.fgsistemas.pos.service.NegocioService;
 import com.fgsistemas.pos.service.TurnoService;
 import com.fgsistemas.pos.service.UsuarioService;
+import com.fgsistemas.pos.service.nube.SincronizacionAutomatica;
 import com.fgsistemas.pos.util.Acciones;
 import com.fgsistemas.pos.util.Alertas;
 import com.fgsistemas.pos.util.Fechas;
@@ -39,6 +40,7 @@ public class BarraSuperiorController {
     @FXML private Label lblUsuario;
     @FXML private Label lblTurno;
     @FXML private Label lblReloj;
+    @FXML private Label lblNube;
     @FXML private HBox zonaAcciones;
 
     private Timeline reloj;
@@ -58,9 +60,12 @@ public class BarraSuperiorController {
         reloj.setCycleCount(Animation.INDEFINITE);
         reloj.play();
         tic();
+        Runnable dejarDeEscuchar = SincronizacionAutomatica.get().escuchar(
+                e -> javafx.application.Platform.runLater(() -> mostrarNube(e)));
         barra.sceneProperty().addListener((o, antes, ahora) -> {
             if (ahora == null) {
                 reloj.stop();
+                dejarDeEscuchar.run();
             }
         });
 
@@ -80,6 +85,30 @@ public class BarraSuperiorController {
     private void actualizarUsuario() {
         Usuario u = Sesion.usuario();
         lblUsuario.setText(u == null ? "" : u.getNombre() + " · " + u.getRol().etiqueta());
+    }
+
+    /** "Nube: al día" / "Nube: 12 por subir" / "Nube: sin conexión" (solo si la caja está vinculada). */
+    private void mostrarNube(SincronizacionAutomatica.Estado e) {
+        lblNube.setVisible(e.vinculada());
+        lblNube.setManaged(e.vinculada());
+        if (!e.vinculada()) {
+            return;
+        }
+        lblNube.getStyleClass().removeAll("texto-secundario", "texto-exito", "texto-advertencia");
+        String ultima = e.ultimaSyncEn() == null ? "" : " · última " + Fechas.HORA.format(Fechas.deTexto(e.ultimaSyncEn()));
+        if (e.sincronizando()) {
+            lblNube.setText("Nube: sincronizando…");
+            lblNube.getStyleClass().add("texto-secundario");
+        } else if (e.error() != null) {
+            lblNube.setText("Nube: sin sincronizar" + ultima);
+            lblNube.getStyleClass().add("texto-advertencia");
+        } else if (e.pendientes() > 0) {
+            lblNube.setText("Nube: " + e.pendientes() + " por subir" + ultima);
+            lblNube.getStyleClass().add("texto-advertencia");
+        } else {
+            lblNube.setText("Nube: al día" + ultima);
+            lblNube.getStyleClass().add("texto-exito");
+        }
     }
 
     private void tic() {

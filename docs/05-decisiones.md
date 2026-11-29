@@ -239,7 +239,7 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
     las instalaciones anteriores necesitan una vez el instalador. Solo se actualiza el jar: si cambian librerías o el
     Java incluido, se empaqueta con `-RequiereInstalador` y el programa manda a bajar el instalador. Aviso al admin al
     entrar al menú, una vez al día y en segundo plano (sin internet no molesta).
-86. **Consulta desde el celular**: ampliada a varias tiendas + nube + web del dueño (#90–#101, `docs/07-multitienda-y-nube.md`).
+86. **Consulta desde el celular**: ampliada a varias tiendas + nube + web del dueño (#90–#104, `docs/07-multitienda-y-nube.md`).
 87. **Botón de regresar visible** (pedido del cliente): en todas las pantallas el botón de Esc ("Regresar al menú",
     "Vaciar / Menú" en Vender, "Regresar" en el corte) es **ámbar con flecha** y va **primero** en la barra de acciones
     (`Acciones.regresar` / `Acciones.estiloRegresar`, colores `-pos-regresar*` del tema).
@@ -278,3 +278,10 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
      tienda; las ventas suben el nombre del cajero.
 101. **Pruebas en esta PC** (dos cajas con carpetas de datos distintas contra `pos-pruebas`) antes de ir a la tienda.
      La migración se prueba antes sobre una copia del `pos.db` real.
+102. **Productos que bajan de la nube a una tienda que no los tenía** llegan **sin precio, sin stock e inactivos**
+     (para no venderlos en $0). Se activan cuando el dueño les pone precio para esa tienda en la web o el admin en la
+     caja. El stock inicial se captura con entrada de mercancía o traspaso.
+103. **La caja guarda la sesión de la nube (refresh token), no la contraseña.** Si la sesión se cierra o vence, la
+     barra lo dice y se vuelve a vincular en Configuración → Nube con la contraseña de la cuenta de la caja.
+104. **No se vincula una caja a una tienda que ya tiene ventas en la nube subidas por otra caja** (se mezclarían dos
+     historiales con folios repetidos). La misma caja sí puede volver a vincularse.

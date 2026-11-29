@@ -74,6 +74,9 @@ public class App extends Application {
         // Respaldo automático diario (23-respaldos.md). Si falla, se avisa al admin al entrar; no bloquea.
         new RespaldoService().automaticoAlAbrir();
 
+        // Nube (Fase 12): sincroniza sola cada 5 minutos en segundo plano; si la caja no está vinculada, no hace nada.
+        com.fgsistemas.pos.service.nube.SincronizacionAutomatica.get().iniciar();
+
         // Errores humanos: cerrar la ventana (X o Alt+F4) con una venta o captura a medias.
         stage.setOnCloseRequest(e -> {
             String pendiente = Navegador.cambiosPendientes();

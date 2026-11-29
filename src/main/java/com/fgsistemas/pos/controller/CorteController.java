@@ -331,6 +331,8 @@ public class CorteController {
             Flujo.errorDatos(e);
             return;
         }
+        // Que el dueño vea el corte en la web en seguida (Fase 12); si no hay internet, sube después.
+        com.fgsistemas.pos.service.nube.SincronizacionAutomatica.get().pedirAhora();
         mostrarPaso3();
     }
 
