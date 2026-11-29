@@ -48,7 +48,8 @@ tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisione
   datos de su tienda y leer el catálogo y los traspasos que le tocan. La cuenta se vincula una vez en
   Configuración → Nube (solo admin) y se guarda el token, no la contraseña.
 - **Dinero en centavos (`bigint`) y cantidades en milésimas** también en la nube. Las fechas locales se suben como
-  `timestamptz` con zona `America/Mexico_City`.
+  `timestamptz` con la **zona horaria de la PC de esa tienda** (la caja ya la corrige al arrancar; en esta PC es
+  `America/Mazatlan`), así dos tiendas en zonas distintas quedan bien. `actualizado_en` ya se guarda en UTC.
 - **Web**: Vite + React + TypeScript, en la carpeta `web/` de este repo, alojada gratis en **Cloudflare Pages** e
   instalable como ícono en el celular (PWA). Solo lleva la llave pública de Supabase (es pública por diseño; la
   seguridad la dan las RLS). Registro público **desactivado**: solo existe la cuenta del dueño. Mismos colores azul
@@ -82,6 +83,10 @@ tienda**, y prepararse para una **segunda tienda** que abrirá pronto. Decisione
 Cada fase cierra igual que las anteriores: compila, corre y cumple el criterio.
 
 ### Fase 10 — Preparar la caja para varias tiendas (sin nube)
+**Hecha (29/11/2026).** Cómo quedó: la V4 no cambia los DAOs; **triggers** de SQLite llenan `uuid`/`actualizado_en`
+al insertar y vuelven a marcar `sync_pendiente = 1` en cada cambio (detalle en el encabezado de
+`V4__multitienda.sql` y en `02-base-de-datos.md`). Pruebas en `Fase10Test`. Para probar con el respaldo de la tienda:
+`mvn test -Dtest=Fase10Test -Dpos.bdReal=C:\ruta\copia.db` (copia el archivo; nunca toca el original).
 - Migración `V4__multitienda.sql`: tabla `tienda`; `uuid` y `actualizado_en` en las tablas que se sincronizan
   (llenar uuids a los datos existentes); tablas `traspasos` y `traspaso_detalle`; tipos de kardex
   `TRASPASO_SALIDA` y `TRASPASO_ENTRADA`; cola `sync_estado` (hasta dónde se subió cada tabla).

@@ -14,7 +14,8 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 7 Resumen y cortes | ✅ Verificada | + corte de turno ajeno, total con todo y fondo, Gastos e ingresos; decisiones 41–51 |
 | 8 Configuración y respaldos | ✅ Verificada | Un solo Guardar, categorías se quitan si están vacías; decisiones 52–58 |
 | 9 Pulido | ✅ Terminada | Errores humanos (06-errores-humanos), devolución parcial, log, empaquetado; importar de Excel; decisiones 59–72 |
-| 10–15 Varias tiendas, nube y web del dueño | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–101 |
+| 10 Caja lista para varias tiendas | ✅ Hecha | Migración V4 (uuid, sincronización, traspasos); falta probarla con copia del `pos.db` de la tienda |
+| 11–15 Nube, sincronización, web, traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–101 |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 

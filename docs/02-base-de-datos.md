@@ -221,6 +221,23 @@ CREATE TABLE devolucion_detalle (
 `movimientos_inventario.tipo` admite además `'DEVOLUCION'` (la migración reconstruye la tabla).
 El reembolso se registra también como `movimientos_caja` tipo RETIRO.
 
+## V4 — Varias tiendas y sincronización (Fase 10)
+Script: `src/main/resources/db/V4__multitienda.sql` (ver `docs/07-multitienda-y-nube.md`).
+- `tienda` (un renglón): `uuid`, `nombre`, `vinculada`. Una `pos.db` = una tienda.
+- `sync_estado (clave, valor)`: hasta dónde se bajó cada cosa de la nube.
+- Tablas que se sincronizan (categorias, productos, clientes, turnos, ventas, venta_detalle, venta_pagos, abonos,
+  entradas_mercancia, entrada_detalle, movimientos_inventario, movimientos_caja, cortes, devoluciones,
+  devolucion_detalle, salidas, salida_detalle, traspasos, traspaso_detalle) tienen además:
+  `uuid TEXT UNIQUE`, `actualizado_en TEXT` (UTC `AAAA-MM-DDTHH:MM:SS.sssZ`), `sync_pendiente INTEGER` (1 = falta subir).
+  Los llenan **triggers** (`trg_<tabla>_alta`, `trg_<tabla>_cambio`); los DAOs no los tocan.
+  El sincronizador marca subido con `UPDATE … SET sync_pendiente = 0 WHERE id = ? AND actualizado_en = ?`, y al bajar
+  datos escribe él mismo `uuid`, `actualizado_en` y `sync_pendiente = 0`.
+- `traspasos` (folio por tienda de origen, tiendas por uuid + nombre, estado ENVIADO / RECIBIDO /
+  RECIBIDO_CON_DIFERENCIA / CANCELADO, quién envió/recibió/canceló como nombre) y `traspaso_detalle`
+  (cantidad enviada y recibida en milésimas, costo unitario, nota de diferencia).
+- `movimientos_inventario.tipo` admite además `'TRASPASO_SALIDA'` y `'TRASPASO_ENTRADA'`.
+- `Migraciones.dividir` mantiene un `CREATE TRIGGER` completo hasta su `END`.
+
 ## Reglas
 - `folio` de venta consecutivo: `SELECT COALESCE(MAX(folio),0)+1` dentro de la transacción.
 - `clientes.saldo` se actualiza en la misma transacción que la venta a fiado o el abono.

@@ -21,6 +21,7 @@ public final class Migraciones {
             "/db/V1__esquema_inicial.sql",
             "/db/V2__devoluciones.sql",
             "/db/V3__salidas_sin_cobro.sql",
+            "/db/V4__multitienda.sql",
     };
 
     private Migraciones() {
@@ -88,7 +89,10 @@ public final class Migraciones {
         }
     }
 
-    /** Divide un script en sentencias por ';', ignorando comentarios "--" y respetando cadenas '...'. */
+    /**
+     * Divide un script en sentencias por ';', ignorando comentarios "--" y respetando cadenas '...'.
+     * Un {@code CREATE TRIGGER} se mantiene completo hasta su {@code END} (lleva ';' dentro de BEGIN … END).
+     */
     static List<String> dividir(String script) {
         List<String> sentencias = new ArrayList<>();
         StringBuilder actual = new StringBuilder();
@@ -111,13 +115,22 @@ public final class Migraciones {
                 }
                 actual.append('\n');
             } else if (ch == ';') {
-                agregar(sentencias, actual);
+                if (esTriggerIncompleto(actual)) {
+                    actual.append(ch);
+                } else {
+                    agregar(sentencias, actual);
+                }
             } else {
                 actual.append(ch);
             }
         }
         agregar(sentencias, actual);
         return sentencias;
+    }
+
+    private static boolean esTriggerIncompleto(StringBuilder sb) {
+        String s = sb.toString().trim().toUpperCase(java.util.Locale.ROOT);
+        return s.startsWith("CREATE TRIGGER") && !s.endsWith("END");
     }
 
     private static void agregar(List<String> sentencias, StringBuilder sb) {
