@@ -95,6 +95,15 @@ al insertar y vuelven a marcar `sync_pendiente = 1` en cada cambio (detalle en e
   cortes, stock y saldos antes y después); `mvn test` pasa.
 
 ### Fase 11 — Base de datos en la nube y respaldos
+**Preparada (29/11/2026), falta probarla en Supabase.** Esquema `nube/migraciones/001_esquema_inicial.sql` con 14
+pruebas que pasan en PGlite (`nube/pruebas`): separación entre tiendas, sin anónimos, nadie borra, nadie se da
+permisos, gana el último cambio, precios y stock por tienda, traspasos. Stock en tabla aparte (`existencias`), así un
+precio editado en la web nunca pisa un stock más nuevo. Guías: `nube/CUENTAS.md` y `nube/RESPALDOS.md`. El respaldo
+semanal también **restaura cada copia en un Postgres vacío y compara los conteos**. **`pos-pruebas` creado (29/11/2026)**: Postgres 17, registro público desactivado, migraciones 001 y 002 aplicadas
+(la 002 quita `TRUNCATE`/`REFERENCES`/`TRIGGER` que Supabase dejaba a `anon`/`authenticated`), tiendas Centro y
+Norte, cuenta del dueño y una por caja con sus perfiles. Verificado en el Supabase real: cada caja solo ve su
+tienda, no puede escribir en la otra ni hacerse dueña; sin cuenta la API responde 401 y el registro público está
+bloqueado. Pendiente: `pos-respaldos` y correr el respaldo una vez.
 - Esquema en `nube/migraciones/` (tiendas, catálogo, precios por tienda, todo lo que sube), RLS, cuentas técnicas
   por tienda y la del dueño. Registro público desactivado.
 - Repo privado `pos-respaldos` con el workflow semanal; prueba de restaurar en `pos-pruebas`.

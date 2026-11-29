@@ -1,0 +1,12 @@
+{
+  "name": "pos-nube-pruebas",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas del esquema de la nube (Supabase) con PGlite: Postgres real en Node, sin instalar nada.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17"
+  }
+}

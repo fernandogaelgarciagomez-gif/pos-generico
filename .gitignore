@@ -21,3 +21,6 @@ Desktop.ini
 
 # Claude Code (configuración local)
 .claude/settings.local.json
+
+# Node (pruebas de la nube y web)
+node_modules/

@@ -1,0 +1,164 @@
+# Respaldo semanal de la base de datos de la nube (Supabase) — decisión 98.
+#
+# Este archivo va en el repositorio PRIVADO "pos-respaldos", en .github/workflows/respaldo-semanal.yml
+# (NO en el repo del programa, que es público). Configuración paso a paso: nube/RESPALDOS.md.
+#
+# Qué hace cada domingo (y cuando se presiona "Run workflow"):
+#   1. Saca una copia completa del esquema public (datos, reglas, funciones) y de las cuentas (auth.users).
+#   2. La RESTAURA en un Postgres vacío dentro del mismo job y compara cuántos renglones tiene cada tabla:
+#      así cada semana se comprueba que el respaldo sí sirve.
+#   3. La cifra con la contraseña RESPALDO_PASSWORD (AES-256) y la guarda 90 días como artifact (~12 copias).
+#   Si algo falla, GitHub manda un correo al dueño del repositorio.
+#
+# Secretos del repositorio (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     cadena de conexión del "Session pooler" de pos-produccion (IPv4; la directa es solo IPv6)
+#   RESPALDO_PASSWORD   contraseña de cifrado. GUÁRDALA TAMBIÉN FUERA DE GITHUB: sin ella el respaldo no se abre.
+# Variable opcional:
+#   PG_MAYOR            versión mayor de las herramientas de Postgres (por defecto 17; debe ser >= la de Supabase)
+
+name: Respaldo semanal
+
+on:
+  schedule:
+    - cron: '0 10 * * 0'   # domingo 10:00 UTC = 3:00 a. m. en Sinaloa/Sonora, 4:00 a. m. en el centro
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PG_MAYOR: ${{ vars.PG_MAYOR || '17' }}
+      ORIGEN: ${{ secrets.SUPABASE_DB_URL }}
+      PRUEBA: postgresql://postgres:prueba@localhost:5432/postgres
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - name: Revisar secretos
+        env:
+          PASS: ${{ secrets.RESPALDO_PASSWORD }}
+        run: |
+          [ -n "$ORIGEN" ] || { echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; }
+          [ ${#PASS} -ge 12 ] || { echo "::error::RESPALDO_PASSWORD falta o tiene menos de 12 caracteres"; exit 1; }
+
+      - name: Instalar herramientas de Postgres ${{ env.PG_MAYOR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common gnupg > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAYOR}" > /dev/null
+          echo "/usr/lib/postgresql/${PG_MAYOR}/bin" >> "$GITHUB_PATH"
+
+      - name: Revisar versión del servidor
+        run: |
+          set -euo pipefail
+          num=$(psql "$ORIGEN" -tAc "SHOW server_version_num")
+          mayor=$((num / 10000))
+          echo "Supabase usa Postgres $mayor; herramientas: $PG_MAYOR"
+          if [ "$mayor" -gt "$PG_MAYOR" ]; then
+            echo "::error::Supabase usa Postgres $mayor. Sube la variable PG_MAYOR (y la imagen postgres:NN de este archivo)."
+            exit 1
+          fi
+
+      - name: Contar renglones (antes)
+        run: |
+          set -euo pipefail
+          consulta=$(psql "$ORIGEN" -tAc "SELECT string_agg(format('SELECT %L, count(*) FROM public.%I', table_name, table_name), ' UNION ALL ' ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'")
+          psql "$ORIGEN" -tA -F ' ' -c "$consulta" | sort > conteo_antes.txt
+          echo "Auth: $(psql "$ORIGEN" -tAc 'SELECT count(*) FROM auth.users') cuentas"
+
+      - name: Sacar la copia
+        run: |
+          set -euo pipefail
+          mkdir respaldo
+          pg_dump "$ORIGEN" --format=custom --schema=public --no-owner --file=respaldo/public.dump
+          pg_dump "$ORIGEN" --data-only --inserts --on-conflict-do-nothing \
+            --table=auth.users --table=auth.identities --file=respaldo/auth.sql
+          psql "$ORIGEN" -tAc "SELECT max(version) FROM public.esquema_version" > respaldo/esquema_version.txt
+          pg_restore --list respaldo/public.dump > /dev/null
+          ls -la respaldo
+
+      - name: Contar renglones (después)
+        run: |
+          set -euo pipefail
+          consulta=$(psql "$ORIGEN" -tAc "SELECT string_agg(format('SELECT %L, count(*) FROM public.%I', table_name, table_name), ' UNION ALL ' ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'")
+          psql "$ORIGEN" -tA -F ' ' -c "$consulta" | sort > conteo_despues.txt
+
+      - name: Probar que se puede restaurar
+        run: |
+          set -euo pipefail
+          # Lo mínimo de Supabase que el esquema necesita: roles, auth.users (solo id/correo) y auth.uid().
+          psql "$PRUEBA" -v ON_ERROR_STOP=1 -q <<'SQL'
+          CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
+            SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+          SQL
+          psql "$ORIGEN" -c "\copy (SELECT id, email FROM auth.users) TO 'usuarios.csv' CSV"
+          psql "$PRUEBA" -v ON_ERROR_STOP=1 -c "\copy auth.users FROM 'usuarios.csv' CSV"
+          rm usuarios.csv
+          if pg_restore --list respaldo/public.dump | grep -q "SCHEMA - public"; then
+            psql "$PRUEBA" -q -c "DROP SCHEMA public CASCADE"
+          fi
+          pg_restore --no-owner --no-privileges --exit-on-error --dbname="$PRUEBA" respaldo/public.dump
+          consulta=$(psql "$PRUEBA" -tAc "SELECT string_agg(format('SELECT %L, count(*) FROM public.%I', table_name, table_name), ' UNION ALL ' ORDER BY table_name) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'")
+          psql "$PRUEBA" -tA -F ' ' -c "$consulta" | sort > conteo_restaurado.txt
+          # Cada tabla restaurada debe tener entre lo contado antes y después de la copia.
+          {
+            echo "## Respaldo $(date -u +%F)"
+            echo
+            echo "| Tabla | Renglones |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          mal=0
+          while read -r tabla antes; do
+            despues=$(awk -v t="$tabla" '$1 == t {print $2}' conteo_despues.txt)
+            rest=$(awk -v t="$tabla" '$1 == t {print $2}' conteo_restaurado.txt)
+            echo "| $tabla | ${rest:-FALTA} |" >> "$GITHUB_STEP_SUMMARY"
+            if [ -z "$rest" ] || [ "$rest" -lt "$antes" ] || [ "$rest" -gt "${despues:-$antes}" ]; then
+              echo "::error::$tabla: restaurado=${rest:-FALTA}, antes=$antes, después=${despues:-?}"
+              mal=1
+            fi
+          done < conteo_antes.txt
+          [ "$mal" -eq 0 ] || exit 1
+          echo "Restauración de prueba correcta: $(wc -l < conteo_antes.txt) tablas."
+
+      - name: Cifrar
+        env:
+          PASS: ${{ secrets.RESPALDO_PASSWORD }}
+        run: |
+          set -euo pipefail
+          nombre="pos-respaldo-$(date -u +%Y-%m-%d)"
+          cp conteo_despues.txt respaldo/conteo.txt
+          tar czf - respaldo | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+            --symmetric --cipher-algo AES256 --output "$nombre.tar.gz.gpg" 3<<< "$PASS"
+          rm -rf respaldo
+          echo "NOMBRE=$nombre" >> "$GITHUB_ENV"
+          ls -la "$nombre.tar.gz.gpg"
+
+      - name: Guardar 90 días
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOMBRE }}
+          path: ${{ env.NOMBRE }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
+          compression-level: 0
