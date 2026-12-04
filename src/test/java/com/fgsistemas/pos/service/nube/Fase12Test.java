@@ -199,6 +199,11 @@ class Fase12Test {
         assertEquals(nube.filas("categorias").get(0).get("id"), enNube("productos", "id", uuidRefresco)
                 .get("categoria_id"));
 
+        Map<String, Object> latido = enNube("latidos", "tienda_id", T1);
+        assertEquals(0L, ((Number) latido.get("pendientes")).longValue(), "la caja avisa que terminó al día");
+        assertNotNull(latido.get("zona_horaria"), "y su zona horaria, para el 'hoy' de la web");
+        assertNotNull(latido.get("version_caja"));
+
         long cambioAntes = nube.cambio;
         Sincronizador.Resultado otra = sincronizar();
         assertEquals(0, otra.subidos(), "la segunda vuelta no sube nada");

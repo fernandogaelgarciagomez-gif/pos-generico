@@ -142,6 +142,17 @@ class NubeEnMemoria {
 
     private void aplicar(String nombre, List<Map<String, Object>> filas, String llaves, String tienda)
             throws NubeException {
+        if (nombre.equals("latidos")) {   // migración 003: sin actualizado_en ni cambio; la hora la pone el servidor
+            for (Map<String, Object> f : filas) {
+                if (tienda != null && !tienda.equals(f.get("tienda_id"))) {
+                    throw new NubeException("new row violates row-level security policy", 403, "42501");
+                }
+                Map<String, Object> nueva = new LinkedHashMap<>(f);
+                nueva.put("visto_en", java.time.Instant.now().toString());
+                tabla(nombre).put(f.get("tienda_id").toString(), nueva);
+            }
+            return;
+        }
         String[] ks = llaves.split(",");
         // Se valida todo el lote antes de aplicar (PostgREST es todo o nada).
         for (Map<String, Object> f : filas) {

@@ -77,7 +77,7 @@ src/test/java/...          -> pruebas JUnit 5 de servicios
 ```
 (La BD, respaldos y logs viven en `%LOCALAPPDATA%\FGSistemas\POS\`, no en el proyecto.)
 `nube/`: esquema SQL de Supabase (`migraciones/`), sus pruebas con PGlite (`pruebas/`), guías de cuentas y
-respaldos, y `probar-dos-cajas.ps1`. `web/`: web del dueño (Fase 13, aún no existe).
+respaldos, y `probar-dos-cajas.ps1`. `web/`: web del dueño (Fase 13; Vite + React + TS, ver `web/README.md`).
 
 ## Flujo general de la app
 1. Abre la app → ¿existe algún usuario admin en BD?

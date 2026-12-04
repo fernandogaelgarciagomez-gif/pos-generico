@@ -96,7 +96,7 @@ al insertar y vuelven a marcar `sync_pendiente = 1` en cada cambio (detalle en e
   cortes, stock y saldos antes y después); `mvn test` pasa.
 
 ### Fase 11 — Base de datos en la nube y respaldos
-**Preparada (29/11/2026), falta probarla en Supabase.** Esquema `nube/migraciones/001_esquema_inicial.sql` con 14
+**Verificada en `pos-pruebas` (29/11/2026); falta que el respaldo semanal corra bien.** Esquema `nube/migraciones/001_esquema_inicial.sql` con 14
 pruebas que pasan en PGlite (`nube/pruebas`): separación entre tiendas, sin anónimos, nadie borra, nadie se da
 permisos, gana el último cambio, precios y stock por tienda, traspasos. Stock en tabla aparte (`existencias`), así un
 precio editado en la web nunca pisa un stock más nuevo. Guías: `nube/CUENTAS.md` y `nube/RESPALDOS.md`. El respaldo
@@ -136,6 +136,13 @@ Para probar a mano: `nube/probar-dos-cajas.ps1` abre "centro" (copia de la base 
   sigue vendiendo y al volver sube todo sin duplicar.
 
 ### Fase 13 — Web del dueño
+**Hecha en código (29/11/2026), falta probarla contra `pos-pruebas` y publicarla.** Carpeta `web/` (ver
+`web/README.md`). Migración `003_web_dueno.sql` (falta aplicarla en `pos-pruebas`): tabla `latidos` y funciones
+`resumen_dia`, `mas_vendidos`, `stock_bajo` con 6 pruebas nuevas en PGlite (el resumen cuadra con las fórmulas de la
+caja, también en la frontera de medianoche de Mazatlán). La caja manda el latido al terminar cada vuelta
+(`Sincronizador.latido`; si la nube no tiene la 003, solo lo anota en el log). Pantallas: Hoy, Ventas (con detalle),
+Cortes, Productos (alta/edición, precio/costo/mínimo y "se vende aquí" por tienda), y en "Más": Más vendidos, Stock
+bajo, Fiados, Traspasos, Categorías. Decisiones 105–108.
 - Login; selector "Tienda 1 / Tienda 2 / Ambas"; "Actualizado hace X min" por tienda.
 - **Consulta**: hoy (vendido, ventas, ganancia, efectivo en caja, gastos), ventas con detalle, cortes, stock bajo,
   fiados (nombre y saldo), más vendidos (día/semana/mes), traspasos.

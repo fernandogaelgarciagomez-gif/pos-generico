@@ -285,3 +285,14 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
      barra lo dice y se vuelve a vincular en Configuración → Nube con la contraseña de la cuenta de la caja.
 104. **No se vincula una caja a una tienda que ya tiene ventas en la nube subidas por otra caja** (se mezclarían dos
      historiales con folios repetidos). La misma caja sí puede volver a vincularse.
+105. **Las cuentas de la web las hace el servidor** (funciones `resumen_dia`, `mas_vendidos`, `stock_bajo` de la
+     migración 003), con las mismas fórmulas que la caja (`ResumenDao`). Así "Hoy" en la web coincide con el Resumen
+     del día de la caja y el celular no baja todas las ventas. Las funciones respetan las reglas por fila.
+106. **Cada caja manda un "latido" al terminar cada vuelta** (tabla `latidos`: hora del servidor, lo que falta por
+     subir, zona horaria y versión de la caja). La web muestra "actualizado hace X min" (ámbar si pasan más de 15 min)
+     y calcula "hoy" con la zona horaria de cada tienda.
+107. **En la web, "Se vende por" (pieza/peso/fracción) no se cambia en un producto que ya existe** (las ventas pasadas
+     usan esa medida); "no se vende en esta tienda" = inactivo en esa tienda, no se borra. La web avisa (sin
+     bloquear) si el costo es mayor que el precio o está en $0.
+108. **Solo entra el dueño a la web**: si una cuenta de caja inicia sesión, la web la rechaza aunque las reglas por fila
+     ya le limitarían los datos.

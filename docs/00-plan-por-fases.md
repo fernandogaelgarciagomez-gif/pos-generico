@@ -14,10 +14,11 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 7 Resumen y cortes | ✅ Verificada | + corte de turno ajeno, total con todo y fondo, Gastos e ingresos; decisiones 41–51 |
 | 8 Configuración y respaldos | ✅ Verificada | Un solo Guardar, categorías se quitan si están vacías; decisiones 52–58 |
 | 9 Pulido | ✅ Terminada | Errores humanos (06-errores-humanos), devolución parcial, log, empaquetado; importar de Excel; decisiones 59–72 |
-| 10 Caja lista para varias tiendas | ✅ Hecha | Migración V4 (uuid, sincronización, traspasos); falta probarla con copia del `pos.db` de la tienda |
+| 10 Caja lista para varias tiendas | ✅ Hecha | Migración V4 (uuid, sincronización, traspasos); una copia de una base real ya migró y subió a la nube (caja Centro, Fase 12); falta la comparación antes/después con `Fase10Test -Dpos.bdReal=...` sobre el `pos.db` de la tienda |
 | 11 BD en la nube y respaldos | 🟡 Casi | `pos-pruebas` verificado. Repo privado `pos-respaldos` creado con sus 3 secretos; el respaldo falla con "password authentication failed": **pendiente** volver a poner `SUPABASE_DB_PASSWORD` copiando y pegando en Chrome (`nube/RESPALDOS.md`) y relanzarlo |
 | 12 Sincronización caja ↔ nube | ✅ Probada contra `pos-pruebas` | Dos cajas vinculadas; historial, catálogo, precio por tienda y venta automática verificados (`07-multitienda-y-nube.md`) |
-| 13–15 Web, traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–104 |
+| 13 Web del dueño | 🟡 Hecha en código | `web/` + migración 003 (latidos y resúmenes en el servidor). **Pendiente**: aplicar la 003 en `pos-pruebas`, probar con la cuenta del dueño contra el Resumen del día de la caja, publicar en Cloudflare Pages |
+| 14–15 Traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–108 |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 

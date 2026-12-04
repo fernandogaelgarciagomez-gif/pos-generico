@@ -19,6 +19,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Una vuelta de sincronización entre esta caja y la nube (docs/07-multitienda-y-nube.md, Fase 12).
@@ -36,6 +38,7 @@ public class Sincronizador {
     public record Resultado(int subidos, int bajados, long pendientes) {
     }
 
+    private static final Logger LOG = Logger.getLogger(Sincronizador.class.getName());
     static final int LOTE = 500;
     private static final int PAGINA = 1000;
     private static final String NUNCA = "1970-01-01T00:00:00Z";
@@ -162,7 +165,27 @@ public class Sincronizador {
             bajados += bajar(tienda);
             subidos = subir(tienda);
         }
-        return new Resultado(subidos, bajados, pendientes());
+        long pendientes = pendientes();
+        latido(tienda, pendientes);
+        return new Resultado(subidos, bajados, pendientes);
+    }
+
+    /**
+     * Avisa a la nube que esta caja terminó una vuelta (tabla {@code latidos}, migración 003): la web muestra
+     * "Actualizado hace X min" y calcula "hoy" con la zona horaria de esta PC. La hora la pone el servidor.
+     * Si falla (p. ej. una nube sin la 003), la vuelta no se pierde: solo se anota en el log.
+     */
+    void latido(String tienda, long pendientes) {
+        Map<String, Object> fila = new LinkedHashMap<>();
+        fila.put("tienda_id", tienda);
+        fila.put("pendientes", pendientes);
+        fila.put("zona_horaria", zona.getId());
+        fila.put("version_caja", com.fgsistemas.pos.config.AppConfig.version());
+        try {
+            nube.guardar("latidos", List.of(fila), "tienda_id");
+        } catch (NubeException | RuntimeException e) {
+            LOG.log(Level.WARNING, "No se pudo avisar el latido a la nube", e);
+        }
     }
 
     /** Renglones que faltan por subir. */

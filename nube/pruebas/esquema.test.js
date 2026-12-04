@@ -79,7 +79,7 @@ before(async () => {
 });
 
 test('el esquema se aplica completo', async () => {
-  assert.equal((await filas('SELECT max(version) AS v FROM esquema_version'))[0].v, 2);
+  assert.equal((await filas('SELECT max(version) AS v FROM esquema_version'))[0].v, 3);
 });
 
 test('permisos de tabla: anon nada; authenticated solo SELECT, INSERT y UPDATE (nada de TRUNCATE ni DELETE)', async () => {
