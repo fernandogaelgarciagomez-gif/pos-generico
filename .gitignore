@@ -24,3 +24,7 @@ Desktop.ini
 
 # Node (pruebas de la nube y web)
 node_modules/
+
+# Datos de vínculo a la nube de una tienda (llevan el correo de la cuenta): solo en la USB
+vinculo-nube.txt
+usb/

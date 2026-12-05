@@ -174,6 +174,8 @@ bajo, Fiados, Traspasos, Categorías. Decisiones 105–108.
   técnica de **su caja** (perfil `TIENDA` de Caro). Los correos y contraseñas no van en este repo (es público;
   decisión 112): los guarda el desarrollador. Para el lugar en el plan gratis se pausó otro proyecto (decisión 111).
 - ✅ `web/.env.produccion` (local, no se sube) con la URL y la llave publishable de producción.
+- ✅ **Versión 0.4.1**: el instalador deja la caja vinculada (archivo `vinculo-nube.txt` solo en la USB; decisión
+  113). Site URL de Supabase Auth en `pos-produccion` = https://tienda-caro.pages.dev.
 - ⏳ **En la tienda**: instalar con el zip (decisión 110) y vincular (pasos abajo). Falta la copia del `pos.db` de la
   tienda para la prueba de la Fase 10: traerla en la USB.
 - ✅ **Web publicada en https://tienda-caro.pages.dev** (Cloudflare Pages, contra `pos-produccion`; se vuelve a
@@ -193,13 +195,16 @@ sin instalador. Mientras la caja no se vincule, la nube no hace nada y vende igu
 - **En la tienda 1** (el admin de la caja, con internet):
   1. Configuración → Respaldos: Respaldar ahora (F5). Cerrar el programa y copiar a la USB la carpeta completa
      `%LOCALAPPDATA%\FGSistemas\POS` (con ella se regresa todo como estaba si algo falla).
-  2. Instalar la 0.4.0: extraer `Punto-de-Venta-0.4.0-instalador.zip` → `Instalar.bat` (o, si la actualización
-     automática funciona en esa PC, Configuración → Actualizaciones → F5 → F6). Al abrir, la caja respalda y aplica V4
-     y V5 sola. Revisar que estén los productos y las ventas del día **antes** de vincular.
-  3. Configuración → Nube → Vincular (F5): URL `https://hyscjmgaghhtzrdgaehg.supabase.co`, llave publishable de
-     `nube/README.md`, y el correo y la contraseña de la cuenta de la caja (se teclea una vez; se guarda el token, no
-     la contraseña). Arranca la carga inicial de todo el historial; la barra debe llegar a "Nube: al día".
-  4. Revisar en la web que "Hoy" y los cortes coincidan con la caja.
+  2. Instalar la 0.4.1 **ya conectada** (decisión 113): extraer `Punto-de-Venta-0.4.1-instalador.zip` en la USB y
+     poner junto a `Instalar.bat` el archivo `vinculo-nube.txt` (plantilla: `instalador/vinculo-nube.ejemplo.txt`;
+     URL y llave de producción ya escritas, falta el correo de la cuenta de la caja; el desarrollador lo tiene listo en
+     `usb/vinculo-nube.txt`, que no se sube a git). `Instalar.bat` pide la contraseña de la cuenta de la caja (Enter
+     para dejarla para después). Al abrir, la caja respalda y aplica V4 y V5 sola.
+  3. Entrar con el admin de la caja: en segundos pregunta "Esta caja quedará como la tienda "Caro"… ¿Vincular?" → Sí.
+     Arranca la carga inicial de todo el historial; la barra debe llegar a "Nube: al día". Si se prefiere revisar
+     antes productos y ventas, contestar No y vincular después en Configuración → Nube (dirección, llave y correo ya
+     escritos; solo se teclea la contraseña y F5). Sin el archivo, se vincula ahí mismo escribiendo todo a mano.
+  4. Revisar en https://tienda-caro.pages.dev que "Hoy" y los cortes coincidan con la caja.
 - **Tienda 2 (cuando abra)**: instalar, vincular como "Tienda 2"; el catálogo baja solo; capturar precios, stock
   inicial (entrada de mercancía o traspaso desde la tienda 1) y usuarios.
 

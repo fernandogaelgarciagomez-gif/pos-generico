@@ -306,3 +306,9 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
      por cuenta). Para hacerle lugar se pausó `focusgym` (otro proyecto del desarrollador); se reactiva desde el panel.
 112. **Correos y contraseñas de cuentas no se escriben en este repositorio** (es público por las actualizaciones). La
      URL y la llave publishable sí (son públicas por diseño).
+113. **El instalador puede dejar la caja vinculada** (0.4.1): si junto a `Instalar.bat` hay un `vinculo-nube.txt`
+     (URL, llave publishable y correo de la cuenta de la caja), se copia a la carpeta de datos y, al entrar un usuario
+     con permiso de Configuración, la caja entra a la nube sola y pregunta una vez "¿Vincular?" (mismas reglas que
+     vincular a mano, incluida la 104). El archivo va solo en la USB de la tienda, nunca en el zip público ni en git.
+     La contraseña no viaja en la USB: la pide `Instalar.bat` (o se escribe después en Configuración → Nube) y el
+     programa la borra del archivo en cuanto la usa, salga bien o mal; al quedar vinculada, se borra el archivo.

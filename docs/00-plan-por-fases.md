@@ -19,7 +19,7 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 12 Sincronización caja ↔ nube | ✅ Probada contra `pos-pruebas` | Dos cajas vinculadas; historial, catálogo, precio por tienda y venta automática verificados (`07-multitienda-y-nube.md`) |
 | 13 Web del dueño | ✅ Probada y publicada | `web/` + migración 003 (aplicada en `pos-pruebas`). 05/12/2026, con la cuenta del dueño: "Hoy" cuadra con la caja (21, 22 y 29/11), las demás pantallas coinciden y un precio editado en la web (Chicle Norte $3.75) llegó a la caja Norte sin tocar Centro. Publicada en https://tienda-caro.pages.dev (05/12/2026) |
 | 14 Traspasos en la caja | ⏳ Planeado | Se hace cuando abra la segunda tienda (decisión 109) |
-| 15 Puesta en marcha | 🟡 En curso (05/12/2026) | Versión **0.4.0 publicada**; `pos-produccion` creado con la tienda **Caro**, la cuenta de la dueña y la de su caja. Web publicada en https://tienda-caro.pages.dev. **Pendiente**: instalar el zip en la tienda y vincular, poner esa dirección como Site URL en Supabase, pasar el respaldo semanal a producción. Pasos y estado en `07-multitienda-y-nube.md` |
+| 15 Puesta en marcha | 🟡 En curso (05/12/2026) | Versión **0.4.1 publicada** (el instalador deja la caja vinculada, decisión 113); `pos-produccion` creado con la tienda **Caro**, la cuenta de la dueña y la de su caja. Web publicada en https://tienda-caro.pages.dev. Site URL de Supabase puesta. **Pendiente**: instalar el zip en la tienda (con `vinculo-nube.txt`), pasar el respaldo semanal a producción. Pasos y estado en `07-multitienda-y-nube.md` |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
 

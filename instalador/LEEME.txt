@@ -8,6 +8,11 @@ INSTALAR (Windows 10 u 11, de 64 o de 32 bits: el instalador elige solo)
 3. Al terminar aparece el icono "Punto de Venta" en el Escritorio y en el menú Inicio,
    y el programa se abre solo. No hay que instalar Java ni base de datos: ya vienen incluidos.
 
+CONECTAR A LA NUBE AL INSTALAR (opcional; para que el dueño vea la tienda desde su celular)
+Si FG Sistemas te dio un archivo  vinculo-nube.txt , ponlo junto a Instalar.bat antes de instalarlo.
+Instalar.bat pide la contraseña de la cuenta de la caja. Al entrar el administrador, el programa
+pregunta "¿Vincular?": contesta Sí y listo. Sin ese archivo, se conecta en Configuración > Nube.
+
 SI ALGO SALE MAL
 - "No se encontró la carpeta": no se descomprimió todo el .zip. Usa "Extraer todo".
 - El antivirus lo bloquea: agrega como excepción la carpeta %LOCALAPPDATA%\Programs\Punto de Venta

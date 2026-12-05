@@ -162,6 +162,43 @@ if (-not $SinAccesos) {
     }
 }
 
+# ------------------------------------------------------------------ 4b. Dejar lista la nube (opcional)
+# Si junto a Instalar.bat hay un vinculo-nube.txt (solo en la USB de la tienda, nunca en el zip público), se copia a la
+# carpeta de datos: al entrar el administrador, la caja se vincula sola con un "Sí". La contraseña de la cuenta de la
+# caja no viaja en la USB: se pide aquí y el programa la borra en cuanto la usa (decisión 113).
+$vinculo = Join-Path $PSScriptRoot 'vinculo-nube.txt'
+if (Test-Path $vinculo) {
+    Paso 'Preparando la conexión con la nube...'
+    try {
+        $props = @{}
+        foreach ($linea in (Get-Content $vinculo -Encoding UTF8)) {
+            if ($linea -match '^\s*([a-z]+)\s*[=:]\s*(.*)$') { $props[$Matches[1]] = $Matches[2].Trim() }
+        }
+        if (-not $props['url'] -or -not $props['url'].StartsWith('https://')) { throw 'el archivo no trae url=https://...' }
+        if ($props['llave'] -like 'sb_secret*') { throw 'trae la llave secret: solo se usa la publishable' }
+        Write-Host "    Nube: $($props['url'])"
+        Write-Host "    Cuenta de la caja: $($props['correo'])"
+        $contrasena = $props['contrasena']
+        if (-not $contrasena) {
+            $segura = Read-Host '    Contraseña de la cuenta de la caja (Enter para escribirla después en el programa)' -AsSecureString
+            $contrasena = [Runtime.InteropServices.Marshal]::PtrToStringBSTR(
+                [Runtime.InteropServices.Marshal]::SecureStringToBSTR($segura))
+        }
+        # Formato .properties de Java: la diagonal invertida se escribe doble. UTF-8 sin BOM.
+        $texto = "url=$($props['url'])`nllave=$($props['llave'])`ncorreo=$($props['correo'])`n"
+        if ($contrasena) { $texto += 'contrasena=' + $contrasena.Replace('\', '\\') + "`n" }
+        [IO.File]::WriteAllText((Join-Path $datos 'vinculo-nube.txt'), $texto, (New-Object Text.UTF8Encoding $false))
+        $contrasena = $null
+        if ($texto -match 'contrasena=') {
+            Write-Host '    Al entrar el administrador, la caja se vinculará sola (pregunta una vez "¿Vincular?").' -ForegroundColor Green
+        } else {
+            Aviso 'Sin contraseña: al entrar, en Configuración > Nube ya estará todo escrito; solo falta la contraseña y F5.'
+        }
+    } catch {
+        Aviso "No se preparó la nube ($($_.Exception.Message)). Se puede vincular en Configuración > Nube."
+    }
+}
+
 # ------------------------------------------------------------------ 5. Abrir y revisar que arranque
 Write-Host ''
 Write-Host "  Listo: $nombre $version instalado." -ForegroundColor Green

@@ -1,0 +1,8 @@
+# Para dejar la caja conectada a la nube al instalar.
+# 1. Copia este archivo junto a Instalar.bat (en la USB de la tienda) con el nombre  vinculo-nube.txt
+# 2. Escribe el correo de la cuenta de la CAJA de esa tienda (no el de la dueña).
+# 3. NO escribas la contraseña aquí: Instalar.bat la pide al instalar.
+# Este archivo NO va en el zip público ni en git (lleva el correo de la cuenta).
+url=https://hyscjmgaghhtzrdgaehg.supabase.co
+llave=sb_publishable_7XnQaMkga2SU7K-QvHFUhQ_dJSrQXIv
+correo=

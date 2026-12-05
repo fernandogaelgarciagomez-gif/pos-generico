@@ -19,6 +19,7 @@ import com.fgsistemas.pos.service.TicketService;
 import com.fgsistemas.pos.service.nube.NubeException;
 import com.fgsistemas.pos.service.nube.NubeService;
 import com.fgsistemas.pos.service.nube.SincronizacionAutomatica;
+import com.fgsistemas.pos.service.nube.VinculoPendiente;
 import com.fgsistemas.pos.util.Acciones;
 import com.fgsistemas.pos.util.Alertas;
 import com.fgsistemas.pos.util.Cantidad;
@@ -464,6 +465,14 @@ public class ConfiguracionController {
             btnNubeVincular.setText(c.isEmpty() ? "Vincular esta caja" : "Volver a vincular");
             lblNubeEstado.getStyleClass().removeAll("texto-exito", "texto-advertencia");
             if (c.isEmpty()) {
+                // Datos que dejó el instalador (sin la contraseña): solo falta escribirla.
+                if (txtNubeUrl.getText().isBlank()) {
+                    VinculoPendiente.leer().ifPresent(d -> {
+                        txtNubeUrl.setText(d.url());
+                        txtNubeLlave.setText(d.llave());
+                        txtNubeCorreo.setText(d.correo());
+                    });
+                }
                 lblNubeEstado.setText("Esta caja no está vinculada a la nube.");
                 lblNubeDetalle.setText("");
                 return;
@@ -530,16 +539,10 @@ public class ConfiguracionController {
         try {
             if (p.bloqueada()) {
                 cargarNube();
-                Alertas.error("La tienda \"" + p.tiendaNombre() + "\" ya tiene ventas en la nube subidas desde otra "
-                        + "caja. No se puede vincular esta caja a la misma tienda: se mezclarían dos historiales. "
-                        + "Revisa que sea la cuenta de la caja de ESTA tienda.");
+                Alertas.error(NubeService.textoBloqueada(p));
                 return;
             }
-            String texto = "Esta caja quedará como la tienda \"" + p.tiendaNombre() + "\".\n\n"
-                    + "Se subirá todo su historial (ventas, cortes, inventario, fiados) y se bajarán los productos "
-                    + "de las otras tiendas (llegan sin precio e inactivos hasta que se les ponga precio aquí o en la "
-                    + "web).\n\n¿Vincular?";
-            if (!Alertas.confirmar(texto)) {
+            if (!Alertas.confirmar(NubeService.textoConfirmacion(p))) {
                 cargarNube();
                 return;
             }

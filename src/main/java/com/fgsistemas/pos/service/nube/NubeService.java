@@ -142,6 +142,54 @@ public class NubeService {
             bitacoraDao.registrar(c, usuario, "NUBE_VINCULADA", "Tienda " + p.tiendaNombre() + " · " + p.correo());
             return null;
         });
+        VinculoPendiente.borrar();
+    }
+
+    /** Lo que se hizo con los datos que dejó el instalador ({@link VinculoPendiente}). */
+    public record Pendiente(VinculoPendiente.Datos datos, Propuesta propuesta) {
+        /** Hay datos pero sin contraseña: se escribe en Configuración → Nube (con lo demás ya lleno). */
+        public boolean faltaContrasena() {
+            return propuesta == null;
+        }
+    }
+
+    /**
+     * Si el instalador dejó datos para vincular y la caja no está vinculada, entra a la nube con ellos y devuelve la
+     * propuesta (falta confirmarla con {@link #confirmarVinculo}). La contraseña se borra del archivo en cuanto se
+     * usa, salga bien o mal. Si la caja ya está vinculada, el archivo sobra y se borra.
+     */
+    public Optional<Pendiente> prepararVinculoPendiente() throws NubeException, SQLException {
+        Optional<VinculoPendiente.Datos> datos = VinculoPendiente.leer();
+        if (datos.isEmpty()) {
+            return Optional.empty();
+        }
+        if (vinculada()) {
+            VinculoPendiente.borrar();
+            return Optional.empty();
+        }
+        VinculoPendiente.Datos d = datos.get();
+        if (!d.tieneContrasena()) {
+            return Optional.of(new Pendiente(d, null));
+        }
+        try {
+            return Optional.of(new Pendiente(d, prepararVinculo(d.url(), d.llave(), d.correo(), d.contrasena())));
+        } finally {
+            VinculoPendiente.olvidarContrasena();
+        }
+    }
+
+    /** Pregunta antes de vincular (la misma desde Configuración y desde el vínculo que dejó el instalador). */
+    public static String textoConfirmacion(Propuesta p) {
+        return "Esta caja quedará como la tienda \"" + p.tiendaNombre() + "\".\n\n"
+                + "Se subirá todo su historial (ventas, cortes, inventario, fiados) y se bajarán los productos "
+                + "de las otras tiendas (llegan sin precio e inactivos hasta que se les ponga precio aquí o en la "
+                + "web).\n\n¿Vincular?";
+    }
+
+    public static String textoBloqueada(Propuesta p) {
+        return "La tienda \"" + p.tiendaNombre() + "\" ya tiene ventas en la nube subidas desde otra caja. No se "
+                + "puede vincular esta caja a la misma tienda: se mezclarían dos historiales. Revisa que sea la "
+                + "cuenta de la caja de ESTA tienda.";
     }
 
     public void desvincular() throws SQLException {

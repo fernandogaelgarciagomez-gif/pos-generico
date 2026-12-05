@@ -1,5 +1,6 @@
 package com.fgsistemas.pos.controller;
 
+import com.fgsistemas.pos.model.Permiso;
 import com.fgsistemas.pos.model.Turno;
 import com.fgsistemas.pos.service.ActualizacionService;
 import com.fgsistemas.pos.service.AuthService;
@@ -7,6 +8,9 @@ import com.fgsistemas.pos.service.ConfiguracionInicialService;
 import com.fgsistemas.pos.service.InventarioService;
 import com.fgsistemas.pos.service.RespaldoService;
 import com.fgsistemas.pos.service.TurnoService;
+import com.fgsistemas.pos.service.nube.NubeService;
+import com.fgsistemas.pos.service.nube.SincronizacionAutomatica;
+import com.fgsistemas.pos.service.nube.VinculoPendiente;
 import com.fgsistemas.pos.util.Alertas;
 import com.fgsistemas.pos.util.Fechas;
 import com.fgsistemas.pos.util.Navegador;
@@ -107,6 +111,56 @@ public final class Flujo {
             }
             revisarActualizacionDelDia();
         }
+        if (Sesion.tiene(Permiso.CONFIGURACION) && VinculoPendiente.leer().isPresent()) {
+            vincularConLoDelInstalador();
+        }
+    }
+
+    /**
+     * El instalador dejó los datos de la nube de esta tienda (decisión 113): se entra con ellos en segundo plano y,
+     * con un "Sí" del administrador, la caja queda vinculada. Sin contraseña, solo se avisa: lo demás ya está escrito
+     * en Configuración → Nube.
+     */
+    private static void vincularConLoDelInstalador() {
+        NubeService nube = new NubeService();
+        Thread t = new Thread(() -> {
+            try {
+                nube.prepararVinculoPendiente().ifPresent(pend -> Platform.runLater(() -> {
+                    if (pend.faltaContrasena()) {
+                        Alertas.toast("Falta vincular con la nube: Configuración → Nube, escribe la contraseña "
+                                + "de la caja y F5");
+                        return;
+                    }
+                    NubeService.Propuesta p = pend.propuesta();
+                    if (p.bloqueada()) {
+                        Alertas.error(NubeService.textoBloqueada(p));
+                        return;
+                    }
+                    if (!Alertas.confirmar(NubeService.textoConfirmacion(p))) {
+                        Alertas.toast("No se vinculó. Se puede hacer en Configuración → Nube.");
+                        return;
+                    }
+                    try {
+                        nube.confirmarVinculo(p);
+                        SincronizacionAutomatica.get().refrescarEstado(false);
+                        SincronizacionAutomatica.get().pedirAhora();
+                        Alertas.info("Nube", "Caja vinculada como \"" + p.tiendaNombre() + "\". La primera "
+                                + "sincronización corre en segundo plano; el avance se ve en la barra superior.");
+                    } catch (Exception e) {
+                        LOG.log(Level.WARNING, "No se pudo vincular con los datos del instalador", e);
+                        Alertas.error("No se pudo vincular con la nube: " + NubeService.mensaje(e)
+                                + "\n\nSe puede hacer en Configuración → Nube.");
+                    }
+                }));
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "No se pudo vincular con los datos del instalador", e);
+                Platform.runLater(() -> Alertas.error("No se pudo vincular con la nube: " + NubeService.mensaje(e)
+                        + "\n\nRevisa el internet y vincula en Configuración → Nube (la dirección y el correo ya "
+                        + "están escritos; falta la contraseña)."));
+            }
+        }, "vincular-instalador");
+        t.setDaemon(true);
+        t.start();
     }
 
     /**
