@@ -176,7 +176,8 @@ bajo, Fiados, Traspasos, Categorías. Decisiones 105–108.
 - ✅ `web/.env.produccion` (local, no se sube) con la URL y la llave publishable de producción.
 - ⏳ **En la tienda**: instalar con el zip (decisión 110) y vincular (pasos abajo). Falta la copia del `pos.db` de la
   tienda para la prueba de la Fase 10: traerla en la USB.
-- ⏳ **Web**: publicar en Cloudflare Pages (`web/README.md`). Dirección: `https://<nombre-del-proyecto>.pages.dev`.
+- ✅ **Web publicada en https://tienda-caro.pages.dev** (Cloudflare Pages, contra `pos-produccion`; se vuelve a
+  publicar con `web/publicar-web.ps1`). La dueña entra con su cuenta; estará vacía hasta que la caja se vincule.
 - ⏳ **Respaldo semanal**: pasar `pos-respaldos` a producción (`nube/RESPALDOS.md`, "Cambiar a producción").
 
 La versión con nube no lleva librerías nuevas (#99): las cajas con actualización automática que funcione la reciben

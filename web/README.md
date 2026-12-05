@@ -30,6 +30,16 @@ Arriba: selector de tienda (Centro / Norte / Ambas) y "actualizado hace X min" p
 ámbar si pasan más de 15 min o "por subir" si la caja tiene pendientes).
 
 ## Publicar (Cloudflare Pages)
+**Publicada el 05/12/2026 en https://tienda-caro.pages.dev** (proyecto de Pages `tienda-caro`, cuenta de Cloudflare
+del desarrollador), contra `pos-produccion`. Se sube con *Direct Upload* desde esta PC; para publicar cambios:
+```
+cd web
+powershell -ExecutionPolicy Bypass -File .\publicar-web.ps1
+```
+(La primera vez en otra PC: `npx wrangler@3 login`. El script usa wrangler 3 desde una carpeta aparte: wrangler 4
+intenta reconfigurar el proyecto Vite y falla.) Lo de abajo es la otra forma, conectando Pages al repositorio para que
+publique solo en cada push; no se usa por ahora.
+
 **Dirección de la web**: Cloudflare da gratis `https://<nombre-del-proyecto>.pages.dev`; el nombre se elige al crear el
 proyecto (p. ej. `mis-tiendas` → `https://mis-tiendas.pages.dev`, si está libre). Un dominio propio
 (`www.algo.com`) es opcional: se compra aparte (~US$10 al año) y se conecta en Pages → Custom domains.
