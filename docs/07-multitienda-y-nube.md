@@ -136,8 +136,8 @@ Para probar a mano: `nube/probar-dos-cajas.ps1` abre "centro" (copia de la base 
   sigue vendiendo y al volver sube todo sin duplicar.
 
 ### Fase 13 — Web del dueño
-**Hecha en código (29/11/2026), falta probarla contra `pos-pruebas` y publicarla.** Carpeta `web/` (ver
-`web/README.md`). Migración `003_web_dueno.sql` (falta aplicarla en `pos-pruebas`): tabla `latidos` y funciones
+**Probada contra `pos-pruebas` (05/12/2026): "Hoy" cuadra con el Resumen del día de Centro en los días con ventas (21, 22 y 29/11, incluido el fondo de 2 turnos el 21) y las demás pantallas coinciden con las cajas. Un precio editado en la web (Chicle en Norte, $3.50 → $3.75) llegó a la caja Norte en su primera vuelta y Centro siguió en $4.00. Falta publicarla.** Carpeta `web/` (ver
+`web/README.md`). Migración `003_web_dueno.sql` (aplicada en `pos-pruebas` el 29/11/2026): tabla `latidos` y funciones
 `resumen_dia`, `mas_vendidos`, `stock_bajo` con 6 pruebas nuevas en PGlite (el resumen cuadra con las fórmulas de la
 caja, también en la frontera de medianoche de Mazatlán). La caja manda el latido al terminar cada vuelta
 (`Sincronizador.latido`; si la nube no tiene la 003, solo lo anota en el log). Pantallas: Hoy, Ventas (con detalle),

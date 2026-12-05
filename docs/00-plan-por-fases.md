@@ -17,7 +17,7 @@ Trabaja una fase a la vez. No avances sin que compile, corra y cumpla los criter
 | 10 Caja lista para varias tiendas | ✅ Hecha | Migración V4 (uuid, sincronización, traspasos); una copia de una base real ya migró y subió a la nube (caja Centro, Fase 12); falta la comparación antes/después con `Fase10Test -Dpos.bdReal=...` sobre el `pos.db` de la tienda |
 | 11 BD en la nube y respaldos | 🟡 Casi | `pos-pruebas` verificado. Repo privado `pos-respaldos` creado con sus 3 secretos; el respaldo falla con "password authentication failed": **pendiente** volver a poner `SUPABASE_DB_PASSWORD` copiando y pegando en Chrome (`nube/RESPALDOS.md`) y relanzarlo |
 | 12 Sincronización caja ↔ nube | ✅ Probada contra `pos-pruebas` | Dos cajas vinculadas; historial, catálogo, precio por tienda y venta automática verificados (`07-multitienda-y-nube.md`) |
-| 13 Web del dueño | 🟡 Hecha en código | `web/` + migración 003 (latidos y resúmenes en el servidor). **Pendiente**: aplicar la 003 en `pos-pruebas`, probar con la cuenta del dueño contra el Resumen del día de la caja, publicar en Cloudflare Pages |
+| 13 Web del dueño | 🟡 Hecha en código | `web/` + migración 003 (latidos y resúmenes en el servidor). 003 aplicada en `pos-pruebas`; con la cuenta del dueño "Hoy" cuadra con la caja (21, 22 y 29/11) y Cortes, Productos, Más vendidos, Stock bajo, Fiados, Traspasos y Categorías coinciden (05/12/2026). un precio editado en la web (Chicle Norte $3.75) llegó a la caja Norte en la primera vuelta sin tocar Centro. **Pendiente**: publicar en Cloudflare Pages |
 | 14–15 Traspasos, puesta en marcha | ⏳ Planeado | Ver `docs/07-multitienda-y-nube.md` (fases y criterios); decisiones 90–108 |
 
 Las decisiones tomadas en el camino están en `docs/05-decisiones.md`.
