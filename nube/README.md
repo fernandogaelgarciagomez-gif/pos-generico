@@ -25,6 +25,6 @@ Base de datos en la nube que junta las tiendas y alimenta la web del dueño. Pla
 | Proyecto | URL | Llave publishable (pública) | Estado |
 |---|---|---|---|
 | `pos-pruebas` | `https://niopjydvixspdommgeqt.supabase.co` | `sb_publishable_lqyXUz39UuO02tubGQxq6g_a7zCJOxM` | Migraciones 001–003 (la 003 el 29/11/2026; las dos cajas ya mandan latido); tiendas Centro y Norte; dueño + 2 cajas. Las dos cajas de prueba (`probar-dos-cajas.ps1`) están vinculadas y con datos de prueba: Centro = copia de la base de la PC del desarrollador; Norte = nueva, con Chicle a $3.50 (29/11/2026) |
-| `pos-produccion` | — | — | Se crea antes de ir a la tienda (Fase 15) |
+| `pos-produccion` | `https://hyscjmgaghhtzrdgaehg.supabase.co` | `sb_publishable_7XnQaMkga2SU7K-QvHFUhQ_dJSrQXIv` | Creado el 05/12/2026 (Americas, us-west-2). Migraciones 001–003; registro público desactivado. Para hacerle lugar en el plan gratis (máximo 2 proyectos activos) se pausó el proyecto `focusgym` de otra organización |
 
 La llave **secret** nunca va aquí ni en la caja ni en la web. Las contraseñas de las cuentas las guarda el desarrollador.
