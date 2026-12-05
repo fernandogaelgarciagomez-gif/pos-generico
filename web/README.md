@@ -30,9 +30,15 @@ Arriba: selector de tienda (Centro / Norte / Ambas) y "actualizado hace X min" p
 ámbar si pasan más de 15 min o "por subir" si la caja tiene pendientes).
 
 ## Publicar (Cloudflare Pages)
-1. El desarrollador crea la cuenta de Cloudflare y un proyecto de Pages conectado a este repositorio.
-2. Configuración del build: directorio raíz `web`, comando `npm run build` (pruebas) o `npm run build:produccion`
-   (crear antes `web/.env.produccion` copiando `.env.produccion.ejemplo`, o poner las variables
-   `VITE_SUPABASE_URL`, `VITE_SUPABASE_LLAVE`, `VITE_AMBIENTE=produccion` en Cloudflare), carpeta de salida `dist`.
+**Dirección de la web**: Cloudflare da gratis `https://<nombre-del-proyecto>.pages.dev`; el nombre se elige al crear el
+proyecto (p. ej. `mis-tiendas` → `https://mis-tiendas.pages.dev`, si está libre). Un dominio propio
+(`www.algo.com`) es opcional: se compra aparte (~US$10 al año) y se conecta en Pages → Custom domains.
+
+1. El desarrollador crea la cuenta de Cloudflare y un proyecto de Pages conectado a este repositorio, rama
+   **`multitienda`** (hasta que se una a `main`).
+2. Configuración del build: directorio raíz `web`, comando `npm run build:produccion`, carpeta de salida `dist`.
+   `web/.env.produccion` no se sube a git, así que en Cloudflare → Settings → Variables poner:
+   `VITE_SUPABASE_URL=https://hyscjmgaghhtzrdgaehg.supabase.co`, `VITE_SUPABASE_LLAVE=` (la publishable de
+   `pos-produccion` en `nube/README.md`) y `VITE_AMBIENTE=produccion`.
 3. En el celular: abrir la dirección → menú del navegador → "Agregar a pantalla de inicio".
 4. En Supabase → Authentication → URL Configuration, poner la dirección de la web como Site URL.

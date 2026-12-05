@@ -296,3 +296,13 @@ Este archivo **manda** sobre el resto de los docs si hay contradicción.
      bloquear) si el costo es mayor que el precio o está en $0.
 108. **Solo entra el dueño a la web**: si una cuenta de caja inicia sesión, la web la rechaza aunque las reglas por fila
      ya le limitarían los datos.
+109. **Se pone en marcha la tienda 1 antes de la Fase 14 (traspasos)**: con una sola tienda no hay traspasos. La Fase
+     14 se hace cuando abra la segunda.
+110. **La 0.4.0 se instala en la tienda con el instalador .zip**, no con la actualización automática: no se sabe qué
+     versión tiene, y la 0.3.0/0.3.1 en un Windows recién instalado no logra conectarse a GitHub (certificados; se
+     arregló en la 0.3.2, que esas versiones no pueden bajar). El instalador conserva datos y respaldos. Desde la
+     0.4.0, las siguientes llegan solas.
+111. **`pos-produccion` vive en la organización de Supabase `pos-pruebas`** (plan gratis: máximo 2 proyectos activos
+     por cuenta). Para hacerle lugar se pausó `focusgym` (otro proyecto del desarrollador); se reactiva desde el panel.
+112. **Correos y contraseñas de cuentas no se escriben en este repositorio** (es público por las actualizaciones). La
+     URL y la llave publishable sí (son públicas por diseño).

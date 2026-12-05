@@ -21,6 +21,14 @@ Los respaldos diarios locales de cada caja siguen funcionando igual: son el segu
 5. **Actions → Respaldo semanal → Run workflow** para probarlo ahora. Debe salir en verde.
 6. En **Settings → Notifications** de tu cuenta de GitHub, dejar activado el correo de "Actions: failed workflows".
 
+## Cambiar a producción (pendiente desde el 05/12/2026)
+Hoy `pos-respaldos` apunta a `pos-pruebas` y su primera ejecución falló por la contraseña. Para respaldar
+`pos-produccion` (desde Chrome, para poder copiar y pegar):
+1. Supabase → `pos-produccion` → **Connect → Session pooler**: copiar la cadena y quitarle `:[YOUR-PASSWORD]`.
+   Ponerla en el secreto `SUPABASE_DB_URL`.
+2. **Project Settings → Database → Reset database password**, copiarla y pegarla en `SUPABASE_DB_PASSWORD`.
+3. **Actions → Respaldo semanal → Run workflow**: debe salir en verde.
+
 ## Qué hace cada domingo (3:00 a. m.)
 1. Copia completa del esquema `public` (todas las tiendas, el catálogo, las reglas) y de las cuentas (`auth.users`).
 2. **La restaura en un Postgres vacío** dentro del mismo trabajo y compara los renglones de cada tabla. Si no

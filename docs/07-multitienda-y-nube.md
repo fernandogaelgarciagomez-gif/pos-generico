@@ -165,8 +165,22 @@ bajo, Fiados, Traspasos, Categorías. Decisiones 105–108.
   cancelar un ENVIADO regresa el stock.
 
 ### Fase 15 — Puesta en marcha
-No hace falta ir a la tienda: la versión con nube llega por la actualización automática (#85) y no lleva librerías
-nuevas (#99), así que no necesita instalador. Mientras la caja no se vincule, la nube no hace nada y vende igual.
+**Estado (05/12/2026)** — se entrega la tienda 1, **"Caro"**, antes de la Fase 14 (decisión 109):
+- ✅ **Versión 0.4.0 publicada** en GitHub Releases (programa, actualización y `Punto-de-Venta-0.4.0-instalador.zip`).
+  175 pruebas + `SincronizacionVolumenTest`. Probada con una copia de la base de la PC del desarrollador: V2 → V5
+  sin perder ventas, cortes ni stock, con su respaldo automático `…_antes-de-actualizar-v2.db`.
+- ✅ **`pos-produccion` creado** (`nube/README.md`): migraciones 001–003 verificadas (25 tablas, todas con RLS, sin
+  permisos de más), registro público desactivado, tienda **Caro**, cuenta de la **dueña** (perfil `DUENO`) y cuenta
+  técnica de **su caja** (perfil `TIENDA` de Caro). Los correos y contraseñas no van en este repo (es público;
+  decisión 112): los guarda el desarrollador. Para el lugar en el plan gratis se pausó otro proyecto (decisión 111).
+- ✅ `web/.env.produccion` (local, no se sube) con la URL y la llave publishable de producción.
+- ⏳ **En la tienda**: instalar con el zip (decisión 110) y vincular (pasos abajo). Falta la copia del `pos.db` de la
+  tienda para la prueba de la Fase 10: traerla en la USB.
+- ⏳ **Web**: publicar en Cloudflare Pages (`web/README.md`). Dirección: `https://<nombre-del-proyecto>.pages.dev`.
+- ⏳ **Respaldo semanal**: pasar `pos-respaldos` a producción (`nube/RESPALDOS.md`, "Cambiar a producción").
+
+La versión con nube no lleva librerías nuevas (#99): las cajas con actualización automática que funcione la reciben
+sin instalador. Mientras la caja no se vincule, la nube no hace nada y vende igual.
 - **Antes de publicar**:
   1. Conseguir una copia del `pos.db` de la tienda (cualquier archivo de su carpeta `respaldos\`) y correr
      `mvn test -Dtest=Fase10Test -Dpos.bdReal=C:\ruta\copia.db`: mismos totales de ventas, cortes, stock y saldos
@@ -176,10 +190,14 @@ nuevas (#99), así que no necesita instalador. Mientras la caja no se vincule, l
   3. Publicar la web contra `pos-produccion` (`npm run build:produccion`, `web/README.md`).
   4. Publicar la versión desde `multitienda` (subir a 0.4.0 en `pom.xml` → `empaquetar.ps1` → `publicar.ps1`).
 - **En la tienda 1** (el admin de la caja, con internet):
-  1. Configuración → Respaldos: Respaldar ahora (F5).
-  2. Configuración → Actualizaciones: Buscar (F5) → Descargar e instalar (F6). Al abrir, la caja aplica V4 y V5 sola.
-  3. Configuración → Nube: Vincular (F5) con el correo y la contraseña de la cuenta de esa caja (se teclea una vez; se
-     guarda el token, no la contraseña). Arranca la carga inicial de todo el historial.
+  1. Configuración → Respaldos: Respaldar ahora (F5). Cerrar el programa y copiar a la USB la carpeta completa
+     `%LOCALAPPDATA%\FGSistemas\POS` (con ella se regresa todo como estaba si algo falla).
+  2. Instalar la 0.4.0: extraer `Punto-de-Venta-0.4.0-instalador.zip` → `Instalar.bat` (o, si la actualización
+     automática funciona en esa PC, Configuración → Actualizaciones → F5 → F6). Al abrir, la caja respalda y aplica V4
+     y V5 sola. Revisar que estén los productos y las ventas del día **antes** de vincular.
+  3. Configuración → Nube → Vincular (F5): URL `https://hyscjmgaghhtzrdgaehg.supabase.co`, llave publishable de
+     `nube/README.md`, y el correo y la contraseña de la cuenta de la caja (se teclea una vez; se guarda el token, no
+     la contraseña). Arranca la carga inicial de todo el historial; la barra debe llegar a "Nube: al día".
   4. Revisar en la web que "Hoy" y los cortes coincidan con la caja.
 - **Tienda 2 (cuando abra)**: instalar, vincular como "Tienda 2"; el catálogo baja solo; capturar precios, stock
   inicial (entrada de mercancía o traspaso desde la tienda 1) y usuarios.
