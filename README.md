@@ -29,6 +29,19 @@ necesita el JDK 17 x86 en `C:\dev\tools\jdk17-x86` (sin él, se omite). En la co
 `Instalar.bat` (ver `instalador/LEEME.txt`). Si está instalado [WiX Toolset 3](https://wixtoolset.org/), también
 genera un instalador `.exe`.
 
+## Publicar una versión (actualización automática)
+Las cajas instaladas se actualizan solas desde GitHub Releases (sin ir a la tienda): al admin le sale un aviso y la
+instala en **Configuración → Actualizaciones** (F5 buscar, F6 descargar e instalar).
+1. Subir la versión en `pom.xml`.
+2. `powershell -ExecutionPolicy Bypass -File .\empaquetar.ps1 -Notas 'Qué trae'` (agregar `-RequiereInstalador` si
+   cambian librerías o el Java incluido).
+3. Commit y push.
+4. `powershell -ExecutionPolicy Bypass -File .\publicar.ps1`
+
+## Varias tiendas, nube y web del dueño
+En la rama `multitienda` (fases 10–15; `main` queda para arreglos de la versión instalada). Plan, estado y cómo se
+conecta cada tienda: `docs/07-multitienda-y-nube.md`. Esquema de Supabase y respaldos: `nube/`. Web del dueño: `web/`.
+
 ## Datos
 La base de datos, respaldos, logs e imágenes viven en `%LOCALAPPDATA%\FGSistemas\POS\`
 (fuera del proyecto y de OneDrive). El registro de errores está en `logs\pos0.log` (el más reciente). Las exportaciones (Excel y PDF) van a
@@ -45,5 +58,9 @@ La base de datos, respaldos, logs e imágenes viven en `%LOCALAPPDATA%\FGSistema
 | docs/04-teclado-y-atajos.md | Uso 100% con teclado |
 | docs/05-decisiones.md | Decisiones tomadas (peso/fracción, carpeta de datos, PDF, etc.) |
 | docs/06-errores-humanos.md | Errores humanos previstos y cómo se previenen |
+| docs/07-multitienda-y-nube.md | Varias tiendas, nube (Supabase), web del dueño y traspasos |
 | empaquetar.ps1 | Genera el programa para instalar en la tienda |
+| publicar.ps1 | Publica la versión en GitHub Releases (actualización automática) |
+| nube/ | Esquema de Supabase, sus pruebas, cuentas y respaldos |
+| web/ | Web del dueño (Vite + React + TS) |
 | docs/modulos/*.md | Cada pantalla, con criterios de aceptación |

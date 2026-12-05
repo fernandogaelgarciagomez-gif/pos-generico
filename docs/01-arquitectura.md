@@ -73,4 +73,8 @@ Pantallas / corte / reloj de 5 min  ->  NubeService  ->  Sincronizador  ->  Nube
 - Corre en un hilo aparte (`SincronizacionAutomatica`), nunca en el de la pantalla: una vuelta cada 5 min (y al corte
   o con "Sincronizar ahora") y, entre vueltas, un recuento local de pendientes cada 30 s. La barra superior escucha su
   estado. Vincular/desvincular piden `CONFIGURACION`; sincronizar no pide sesión.
+- Al terminar cada vuelta, `Sincronizador.latido` guarda en la tabla `latidos` de la nube lo que falta por subir, la
+  zona horaria y la versión de la caja (Fase 13). Si falla, solo se anota en el log; la vuelta no se pierde.
+- La web del dueño (`web/`, Fase 13) no pasa por la caja: lee y escribe directo en Supabase con la cuenta del dueño;
+  la caja recibe sus cambios de catálogo y precios en la siguiente vuelta.
 - Pruebas: `Fase12Test` (dos cajas contra una nube en memoria) y `SupabaseNubeTest` (HTTP contra servidor local).

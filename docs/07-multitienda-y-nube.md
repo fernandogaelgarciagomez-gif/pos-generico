@@ -136,7 +136,10 @@ Para probar a mano: `nube/probar-dos-cajas.ps1` abre "centro" (copia de la base 
   sigue vendiendo y al volver sube todo sin duplicar.
 
 ### Fase 13 — Web del dueño
-**Probada contra `pos-pruebas` (05/12/2026): "Hoy" cuadra con el Resumen del día de Centro en los días con ventas (21, 22 y 29/11, incluido el fondo de 2 turnos el 21) y las demás pantallas coinciden con las cajas. Un precio editado en la web (Chicle en Norte, $3.50 → $3.75) llegó a la caja Norte en su primera vuelta y Centro siguió en $4.00. Falta publicarla.** Carpeta `web/` (ver
+**Probada contra `pos-pruebas` (05/12/2026); falta publicarla en Cloudflare Pages.** "Hoy" cuadra con el Resumen del
+día de Centro en los días con ventas (21, 22 y 29/11, incluido el fondo de 2 turnos el 21) y Cortes, Productos, Más
+vendidos, Stock bajo, Fiados, Traspasos y Categorías coinciden con las cajas. Un precio editado en la web (Chicle en
+Norte, $3.50 → $3.75) llegó a la caja Norte en su primera vuelta y Centro siguió en $4.00. Carpeta `web/` (ver
 `web/README.md`). Migración `003_web_dueno.sql` (aplicada en `pos-pruebas` el 29/11/2026): tabla `latidos` y funciones
 `resumen_dia`, `mas_vendidos`, `stock_bajo` con 6 pruebas nuevas en PGlite (el resumen cuadra con las fórmulas de la
 caja, también en la frontera de medianoche de Mazatlán). La caja manda el latido al terminar cada vuelta
@@ -157,10 +160,22 @@ bajo, Fiados, Traspasos, Categorías. Decisiones 105–108.
   cancelar un ENVIADO regresa el stock.
 
 ### Fase 15 — Puesta en marcha
-- **Antes de ir**: crear `pos-produccion` y las cuentas; publicar la web; probar la versión nueva contra una copia
-  del `pos.db` real.
-- **En la tienda 1**: respaldo manual → actualizar → vincular como "Tienda 1" → carga inicial → revisar en la web
-  que los totales coincidan con la caja.
+No hace falta ir a la tienda: la versión con nube llega por la actualización automática (#85) y no lleva librerías
+nuevas (#99), así que no necesita instalador. Mientras la caja no se vincule, la nube no hace nada y vende igual.
+- **Antes de publicar**:
+  1. Conseguir una copia del `pos.db` de la tienda (cualquier archivo de su carpeta `respaldos\`) y correr
+     `mvn test -Dtest=Fase10Test -Dpos.bdReal=C:\ruta\copia.db`: mismos totales de ventas, cortes, stock y saldos
+     antes y después de la V4/V5. (Pendiente de la Fase 10.)
+  2. Crear `pos-produccion` (migraciones 001–003 en orden), la tienda real, la cuenta de su caja y la del dueño
+     (`nube/CUENTAS.md`); apuntar el respaldo semanal (`pos-respaldos`) a esa base.
+  3. Publicar la web contra `pos-produccion` (`npm run build:produccion`, `web/README.md`).
+  4. Publicar la versión desde `multitienda` (subir a 0.4.0 en `pom.xml` → `empaquetar.ps1` → `publicar.ps1`).
+- **En la tienda 1** (el admin de la caja, con internet):
+  1. Configuración → Respaldos: Respaldar ahora (F5).
+  2. Configuración → Actualizaciones: Buscar (F5) → Descargar e instalar (F6). Al abrir, la caja aplica V4 y V5 sola.
+  3. Configuración → Nube: Vincular (F5) con el correo y la contraseña de la cuenta de esa caja (se teclea una vez; se
+     guarda el token, no la contraseña). Arranca la carga inicial de todo el historial.
+  4. Revisar en la web que "Hoy" y los cortes coincidan con la caja.
 - **Tienda 2 (cuando abra)**: instalar, vincular como "Tienda 2"; el catálogo baja solo; capturar precios, stock
   inicial (entrada de mercancía o traspaso desde la tienda 1) y usuarios.
 
