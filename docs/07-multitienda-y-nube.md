@@ -128,6 +128,11 @@ Configuración → **Nube** (F5 vincular, F6 sincronizar ahora, F8 desvincular) 
 superior. Migración V5: tabla `nube` y fechas de cambio separadas en productos (`cat_actualizado_en`,
 `precio_actualizado_en`) para que una venta no pise un precio puesto en la web. 9 pruebas de dos cajas contra una nube
 en memoria (`Fase12Test`) + cliente HTTP contra un servidor local (`SupabaseNubeTest`).
+**Volumen (05/12/2026):** `SincronizacionVolumenTest` (1,200 productos: 2 de cada 3 sin categoría, la mitad con costo
+$0, algunos con precio $0, por peso, stock en cero o negativo, comillas y acentos) y la misma carga real contra
+`pos-pruebas`: Centro subió los 1,200 en segundos y Norte los bajó completos (dos páginas de 1,000), sin categoría
+donde no la había, inactivos hasta tener precio y con los nombres intactos. Sin categoría y sin costo no son error:
+en la nube quedan vacía y $0 (las ganancias de esos productos salen infladas, como en la caja).
 Para probar a mano: `nube/probar-dos-cajas.ps1` abre "centro" (copia de la base de esta PC) y "norte" (vacía).
 - Configuración → Nube: vincular tienda, "Sincronizar ahora", estado. Carga inicial de todo el historial.
 - Subida cada 5 min y al corte; bajada de catálogo y precios; emparejar productos por código.
